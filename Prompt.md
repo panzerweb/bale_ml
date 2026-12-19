@@ -1,6 +1,16 @@
 # Codex Master Prompt — Bale ML Research & Simulation Lab
 
-**Read this file first.** This is the entry point and implementation contract for rebuilding the `bale_ml` repository on a **new Git branch**. Complete the current-scope implementation end to end; do not stop after scaffolding or ask for a new prompt between phases when the repository and environment allow progress.
+**Read this file first.** Continue the existing implementation incrementally on `feature/intelligence_v2`. The Store Owner Demand Intelligence revision below supersedes historical reset, deletion, rebuild and scaffold instructions. Preserve working code, fixtures, history and unrelated researcher/customer functionality. Complete accessible implementation and verification; record external blockers honestly.
+
+## Current revision — SO-01 through SO-06
+
+Implement store-scoped historical seasonal product/category rankings by event occurrence and year, general historical date-range rankings, historical buyer-delivery barangay sales with distinct completed-order counts and unknown-area coverage, and a verified public-boundary map. Preserve overlapping events and distinguish recorded sales from nullable ML targets: partial reporting/stockouts retain accepted recorded subtotals with warnings; growth requires comparable complete periods.
+
+Publish seven-day product/category forecasts from the best **trained ML candidate**, selected by validation MAE only. Retain baseline comparisons and disclose baseline superiority without switching using final-test outcomes. Export daily event context separately from features actually used by the winning ablation. No frontend forecast multipliers or forecasts outside days 1–7.
+
+Keep real inputs and research exports private; website exports remain synthetic-only. Website result version 2.0.0 adds full-period bounded historical reporting, seasonal occurrences, buyer aggregates and sourced geometry; retain 1.0.0 import with honest unavailable states. Input `bale-ml-input-v2` remains a separate version. Keep all four scenarios and natural labels. No FastAPI or production integration.
+
+Revision gates: R0 audit/docs → R1 historical/buyer analytics and deterministic fixtures → R2 trained-model selection → R3 versioned exports/validators → R4 notebook/source handoff and website → R5 end-to-end verification/report. Original phases below describe historical foundations, not authorization to reset or recreate the current repository.
 
 > **Research objective:** Forecast product demand using machine-learning models that analyze geographic sales trends, seasonal events, and user buying behavior, producing appropriate store-level demand insights and customer-facing discovery insights.
 >
@@ -22,7 +32,7 @@
 
 If older documents conflict with these instructions, preserve the research intent, follow the current file hierarchy, and document your resolution in the implementation report. Never silently discard working cleaning, reporting, backtesting, or forecasting safeguards from the legacy notebook.
 
-## 1. First actions: verify Git, inspect legacy, create safe branch
+## 1. Historical foundation instructions (superseded by current revision)
 
 1. Inspect `git status`, current branch, remote, and tracked files. **Never destroy uncommitted work.** If dirty, preserve or report blockers before destructive operations.
 2. Inspect the existing notebook, tests and example results **before** deleting tracked legacy files. Write `docs/LEGACY_AUDIT.md` summarizing reusable logic and known limitations.

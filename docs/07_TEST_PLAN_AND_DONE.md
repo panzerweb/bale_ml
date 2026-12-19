@@ -1,5 +1,7 @@
 # Testing, Acceptance Criteria and Definition of Done
 
+**Current revision:** additionally verify SO-01–SO-06, v1/v2 compatibility, trained-only publication with stronger-baseline warnings, multi-year historical math, buyer order counts/coverage, sourced map and exact browser/export parity. Follow R0–R5 in [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 The project is complete only when a generated synthetic input can be processed in Colab/Python and the **actual exported values** can be imported, explored and exported by the Vue website. A visually functioning UI alone is **not** acceptance.
 
 ## 1. Python/data correctness tests

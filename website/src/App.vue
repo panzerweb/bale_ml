@@ -39,7 +39,7 @@ function changeRole() {
     <RouterLink to="/customers">Customers</RouterLink>
     <RouterLink to="/about">About</RouterLink>
   </nav>
-  <section v-if="runs.runs.length" class="page-shell run-bar" aria-label="Active result run"><label>Active run<select v-model="runs.activeId"><option v-for="run in runs.runs" :key="run.manifest.run_id" :value="run.manifest.run_id">{{ run.manifest.dataset_id }} · {{ run.manifest.run_id }}</option></select></label><span v-if="runs.active">Issue {{ runs.active.manifest.forecast_issue_date }} · store-origin · imported snapshot</span></section>
+  <section v-if="runs.runs.length" class="page-shell run-bar" aria-label="Active result run"><label>Active run<select v-model="runs.activeId"><option v-for="run in runs.runs" :key="run.manifest.run_id" :value="run.manifest.run_id">{{ run.manifest.dataset_id }} · {{ run.manifest.run_id }}</option></select></label><span v-if="runs.active">Issue {{ runs.active.manifest.forecast_issue_date }} · Forecast geography: store-origin · imported snapshot</span></section>
   <main id="main" class="page-shell py-12" tabindex="-1"><RouterView /></main>
   <footer class="page-shell footer">Local imported results · Training runs in Colab · Role switching is a simulation, not authentication.</footer>
 </template>

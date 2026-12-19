@@ -1,5 +1,7 @@
 # Phase 3 — cleaning, daily observations and issue-time features
 
+**Current reporting layer:** `bale_ml.insights.store_owner_insights` retains accepted recorded subtotals independently of nullable training targets, with full-period status metadata. Conflicting completion dates under the same store/order identity quarantine the lines. Buyer mappings remain issue-time filtered and separate from store-origin panels; missing/conflicting mappings remain unknown. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 **Synthetic / Simulated Data — Not Actual Store Sales. `data_kind: synthetic` for the generated scenarios.**
 
 This guide describes preparation, which does not fit models. Local evaluated training is now available through the separate Phase 4 interface. The target is recorded completed-sale package/item units, not all unmet demand. Preparation outputs are private research intermediates, not website result bundles.

@@ -12,9 +12,9 @@ from bale_ml.forecasting.engine import _source_provenance
 
 def build_source(root: Path, output: Path, *, update_notebook=False):
     files = [root/name for name in ("pyproject.toml", "requirements-colab.txt", "constraints-colab.txt", "README.md")]
-    files += [path for path in (root/"src/bale_ml").rglob("*") if path.is_file() and path.suffix in {".py", ".typed"}]
+    files += [path for path in (root/"src/bale_ml").rglob("*") if path.is_file() and (path.suffix in {".py", ".typed", ".geojson"} or path.name == "SOURCE_LICENSE.txt")]
     files += [path for path in (root/"fixtures/input_v2").iterdir() if path.suffix in {".csv", ".json"}]
-    files += [root/"docs"/name for name in ("COLAB_RUN_GUIDE.md", "DATASET_GENERATION_GUIDE.md", "DATA_PREPARATION_GUIDE.md", "TRAINING_AND_EVALUATION_GUIDE.md", "EXPORT_BUNDLES.md")]
+    files += [root/"docs"/name for name in ("COLAB_RUN_GUIDE.md", "DATASET_GENERATION_GUIDE.md", "DATA_PREPARATION_GUIDE.md", "TRAINING_AND_EVALUATION_GUIDE.md", "EXPORT_BUNDLES.md", "STORE_OWNER_REVISION.md")]
     payloads = {path.relative_to(root).as_posix(): path.read_bytes() for path in files}
     manifest = dict(bundle_type="bale_ml_trusted_source", schema_version="1.0.0", provenance=_source_provenance(),
         files={name: hashlib.sha256(content).hexdigest() for name, content in sorted(payloads.items())},

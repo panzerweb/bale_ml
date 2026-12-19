@@ -1,5 +1,7 @@
 # Run in Google Colab
 
+**Store Owner revision:** regenerate a matching notebook/source pair after changing package code: `python scripts/build_notebook.py`, then `python scripts/build_colab_source.py --update-notebook`. The verified source now includes the public map asset. Sections 19A–19D cover SO-01–SO-06; export is website version 2.0.0. Tiny defaults are functional checks; use multi-year history for annual comparisons. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md). Actual Google-hosted execution must be verified independently.
+
 Phase 5 supplies a notebook and matching reviewed source ZIP. No GitHub access or GPU is required.
 
 1. Upload `Bale_Product_Demand_Forecasting_v2.ipynb` into Google Colab.

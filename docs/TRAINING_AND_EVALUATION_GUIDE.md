@@ -1,5 +1,7 @@
 # Phase 4 — chronological training and seven-day forecasts
 
+**Current selection policy:** publish the best trained ML candidate/ablation by validation MAE, rather than allowing a baseline to win publication. Baseline metrics remain visible; both notebook and store UI warn about stronger baselines. Final-test outcomes never select a replacement. Existing chronological/eligibility/ablation rules remain. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 **Synthetic / Simulated Data — Not Actual Store Sales.** Local training is available. Complete Colab upload/setup and research/website ZIP exports remain Phase 5 work.
 
 ## Run an experiment
@@ -74,7 +76,7 @@ Each tree fit contains its own scikit-learn `ColumnTransformer`: scope identity 
 
 Every enabled variant uses the same scored rows. A3 absence is reported with a reason; absent data is not fabricated as behavior. No optional A4 price/availability ablation or hyperparameter search is implemented. All algorithms receive the same predeclared tree count, not a claim of equal computational complexity. Any future tuning must remain validation-only with documented comparable budgets.
 
-Selection minimizes validation MAE jointly over candidate method/feature variant. Exact ties prefer repeat-last-week, four-weekday mean, LightGBM, XGBoost, then Random Forest; variants sort A0 before later variants. The chosen result is frozen and fingerprinted before final test scoring. The final test reports only that frozen choice and the strongest validation baseline (one method if both are the same). It **never** switches the model after seeing test MAE. A selected learned model can therefore score worse than the baseline on the final test and remain the selected method.
+Publication selection minimizes validation MAE over trained methods/feature variants. Exact trained-model ties prefer LightGBM, XGBoost, then Random Forest; variants sort A0 before later variants. Baseline selection is separate, preferring repeat-last-week over the four-weekday mean on an exact tie. Both choices are frozen before final-test scoring. Final test reports the selected trained model and strongest validation baseline, never choosing a replacement from test MAE. A stronger baseline remains visible with a warning; trained-only publication is a product policy, not evidence that ML improved accuracy.
 
 After reporting that test, the frozen choice is refitted for publication using all permitted earlier origins, including now-observed final-test dates. That deployment refit is not a second test or an improvement claim. `fit_audit.csv` exposes stage, fitting cutoff, actual training row count, maximum label date, origin span and fitted columns. The code records actual dependency versions, Git revision/dirty state where available, package-source hash and input file hashes; a baseline commit plus dirty state must not be mistaken for a committed implementation revision.
 

@@ -22,6 +22,9 @@ def narrative(result, prepared):
         "## Validation choice and held-out results"]
     for scope, choice in summary["selected_models"].items():
         lines += [f"- {scope}: {choice['method']} / {choice['ablation']}; validation MAE {choice['validation_MAE']:.6f}."]
+        baseline = summary["best_validation_baselines"][scope]
+        if baseline["validation_MAE"] < choice["validation_MAE"]:
+            lines += [f"  - WARNING: {baseline['method']} has lower validation MAE ({baseline['validation_MAE']:.6f}). Publication is restricted to trained models by policy; this is not evidence of improvement over the baseline."]
         rows = result.metrics.loc[(result.metrics.task_scope == scope) & (result.metrics.stage == "test")]
         for row in rows.itertuples():
             wape = "not applicable (zero denominator)" if pd.isna(row.WAPE) else f"{row.WAPE:.4f}%"
@@ -122,6 +125,8 @@ def make_research_bundle(result, prepared, *, output_dir, overwrite=False):
                 payloads[f"{folder.name}/{path.name}"] = path.read_bytes()
     payloads["report.md"] = narrative(result, prepared).encode("utf-8")
     payloads["feature_dictionary.json"] = json_bytes(feature_dictionary())
+    from bale_ml.insights import store_owner_insights
+    payloads["store_owner_insights.json"] = json_bytes(store_owner_insights(prepared, result))
     payloads.update(figures(result, prepared))
     manifest = dict(bundle_type="bale_ml_research_results", schema_version="1.0.0", data_kind=result.summary["data_kind"],
         notice=result.summary["notice"], export_visibility="private_research_only", run_id=result.summary["run_id"],
@@ -133,7 +138,7 @@ def make_research_bundle(result, prepared, *, output_dir, overwrite=False):
 
 
 def validate_research_bundle(source):
-    paths = {"manifest.json", "report.md", "feature_dictionary.json", "figures/validation_comparison.png", "figures/test_residuals.png", "figures/ablations.png", "figures/store_product_forecast.png", "figures/geographic_history.png", "figures/seasonal_history.png"}
+    paths = {"manifest.json", "report.md", "feature_dictionary.json", "store_owner_insights.json", "figures/validation_comparison.png", "figures/test_residuals.png", "figures/ablations.png", "figures/store_product_forecast.png", "figures/geographic_history.png", "figures/seasonal_history.png"}
     experiment = {"metrics", "validation_predictions", "test_predictions", "forecasts", "refusals", "fit_audit", "coverage", "recommendations", "ablations", "horizon_metrics", "seasonal_metrics"}
     preparation = {"accepted_transactions", "quarantine_private", "duplicates_private", "excluded_status_private", *[f"{prefix}_{scope}" for prefix in ("panel", "features") for scope in ("area_category", "store_category", "store_product")]}
     paths |= {f"research_tables/{name}.csv" for name in experiment} | {f"preparation/{name}.csv" for name in preparation}

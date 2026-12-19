@@ -1,5 +1,7 @@
 # Synthetic dataset generation — Phase 2
 
+**Generator v2.1.0:** four profiles and required input schemas remain. `geographic_patterns` now generates partial online delivery-area evidence without customer telemetry; other missing buyer areas remain unknown. Preserve previous archives by choosing new output paths. A small-catalog multi-year example is reproducible through `scripts/build_intelligence_example.py`; see [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 **Synthetic / Simulated Data — Not Actual Store Sales. `data_kind: synthetic`.**
 
 The generated rows are source inputs, not trained predictions. Their apparent patterns are assumptions for research and code testing, not measured Panabo sales. All shop names are fictional; any resemblance to an operating business is coincidental. Customer profiles contain fictional first names, technical IDs and preference weights, not contact details or household locations.

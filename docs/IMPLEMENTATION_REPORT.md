@@ -363,3 +363,76 @@ The Python suite was not repeated for frontend-only changes; its previous **155 
 See `docs/WEBSITE_RUN_GUIDE.md`: from `website/`, use `npm.cmd run dev` on Windows, open the printed localhost URL, choose Import, select the Colab-produced **website_demo_bundle.zip**, then explore research/store/customer views and local exports. The private research ZIP, source ZIP and raw input ZIP are separate contracts. Production assets are under `website/dist/` and require static HTTP serving; HTTPS/localhost supplies browser SHA-256. The guide covers limits, exact filtering semantics, comparison caveats and repeatable checks.
 
 Phase 6 gate: **PASS for local production-build/Chromium import, role charts, profile isolation, computed value/download parity, rejection behavior and responsive checks**. No remote hosting, Firefox/WebKit, physical-device test or successful Google-hosted training/download is claimed. The NumPy installation/restart fix still needs confirmation in the user's Colab runtime. Phase 7 remains consolidated end-to-end/regression/documentation acceptance; no FastAPI or production Bale integration was added.
+
+## Store Owner Demand Intelligence revision — 19 December 2026
+
+Implemented incrementally on `feature/intelligence_v2`, based on `71edfc8d22ccc822b1d9126450dfa23395be7546`. The initial working tree was clean. Changes remain uncommitted; no reset, deletion, branch replacement, commit, push or history rewrite was performed. Original input fixtures, both original computed result fixtures, their original public example and the legacy notebook were programmatically confirmed unchanged. Historical reports above remain historical evidence.
+
+### Revision gates and requirement status
+
+| Gate | Executed result |
+|---|---|
+| R0 audit/instructions | PASS: reconciled historical rebuild instructions with incremental SO scope; updated master, agent instructions and guides |
+| R1 recorded-sales/buyer analytics | PASS: independent ledgers verify censoring, overlaps, annual growth, assortment changes, distinct orders, missing/late delivery evidence; all four generator profiles remain tested |
+| R2 trained-model selection | PASS: three trained algorithms and baselines execute on common chronological keys; trained selection and separate baseline evidence freeze before final test |
+| R3 export/schema/import | PASS: v2 readback, JSON Schema and browser checks; original v1 imports preserved; corrupted records/geometry rejected even with recomputed hashes |
+| R4 notebook/website | PASS locally: 24 code cells in a fresh kernel, matching source ZIP, research/website ZIPs, Overview/Seasonal Demand/Geographic Sales and verified map |
+| R5 end-to-end | PASS locally: final notebook ZIP imported in Chromium; exact forecast, history, seasonal, product-filtered buyer quantity/order and CSV parity; store switching and 390-pixel mobile map verified |
+
+| Requirement | Status and delivered behavior |
+|---|---|
+| SO-01 | Implemented/locally verified: store product-variant rankings by historical event/year, quantities, coverage, comparable growth, chart/table |
+| SO-02 | Implemented/locally verified: category event/year rankings, overlapping periods, daily observations and cross-year comparison table |
+| SO-03 | Implemented/locally verified: full-source-period date filters, product/category best sellers and trends; recorded totals separate from model targets and future estimates |
+| SO-04 | Implemented/locally verified: buyer-delivery rankings, independent distinct-order scopes, category/product/date filters, known/unknown coverage and public-boundary map; no geographic future forecast |
+| SO-05 | Implemented/locally verified: daily seven-day product/category model outputs, calendar context and actual seasonal-feature-use flags, forecast charts, explicit out-of-horizon message |
+| SO-06 | Implemented/locally verified: separate overall store product/category rankings, exact exported seven-day totals, daily details and unavailable totals/ranks for withheld dates |
+
+### Changes and compatibility
+
+- New reusable `src/bale_ml/insights/store_owner.py` reports accepted recorded sales without changing leakage-safe target eligibility. Category growth additionally requires comparable product assortment. `cleaning/snapshot.py` quarantines order IDs reused across completion dates and checks buyer knowledge against the latest completed line.
+- Input schema remains `bale-ml-input-v2`; no new required column. Generator v2.1.0 retains four profiles and adds geographic-profile delivery mappings independently of personal interaction telemetry. Existing generated source archives were preserved.
+- `forecasting/engine.py` selects only trained candidates for publication. Baselines remain comparisons and warnings, not hidden evidence. Missing/stockout/insufficient targets retain refusals; no frontend multiplier or extra horizon was introduced.
+- Website result 2.0.0 adds full-period store history/seasonal summaries, buyer daily aggregates, forecast context/rankings and attributed GeoJSON. Python `exports/store_validation.py`, archive/version handling, JSON Schema, TypeScript/Zod schemas/importer and scoped data-source methods changed together. V1 results retain original views and show unavailable messages for new reporting.
+- `geography/` contains the pinned public 40-barangay Panabo asset and source license. PSGC joins replace label guesses; original asset bytes are protected from Git newline conversion. ECharts renders local polygons without remote tiles; unknown delivery and unmapped areas remain distinct.
+- Existing store workspace/URLs were retained with seasonal/geographic routes and `StoreIntelligence.vue`. Researcher/customer views, comparison/import/export flows and simulation notices remain. Map accessibility descriptions explicitly distinguish unavailable observations from zero.
+- Notebook authoring, source-pack builder, root notebook and matching Colab handoff were updated. Sections 19A–19D explain SO reporting through reusable modules. Private research includes the new reports even for real inputs; public website bundles remain synthetic-only.
+- Added computed example builder, artifact verifier, Python reporting tests, frontend contract/semantic tests and browser parity checks. Governing docs, input/ML/export/website guides, README and revision contract were updated; detailed field semantics and commands are in `docs/STORE_OWNER_REVISION.md`.
+
+### Computed artifacts and measured results
+
+The new portable `fixtures/exports/store_intelligence_bundle.zip` and byte-identical public example are **543,057 bytes**, SHA-256 `d8e3ea0c5f681a89625aa37ed6512555bafeb61173ae7a14466da00cebe51869`, run `20261219T114601Z_20636ed1`. They were generated and trained through actual package code with a small four-store catalog, 2024-01-01–2026-11-30 source history, four trees, one thread and three training origins. They contain **42,600** store historical rows, **690** seasonal summaries and **46,252** buyer aggregate rows. This is functional evidence, not a full-budget annual forecasting study.
+
+The final matching source ZIP is `artifacts/colab/bale_ml_source.zip`, SHA-256 `2912ea791e99b2fa33e1d5269a7dda060e1c8e4510f7605b706f8c5f74d2c52c`, with 61 files including geometry and its license. The notebook alongside it is byte-identical to the root notebook. Fresh local execution is under `artifacts/so_revision_notebook_final/`; its real website ZIP is **118,998 bytes**, SHA-256 `4f7b6df61f31568c277fbe86e9e5151a6c788f1bbbd2447329471e121ddd091c`, run `20261219T120546Z_b9b6b949`. It contains 3,600 historical rows, 324 published and 12 withheld daily forecasts. It used the notebook's 90-day tiny input, 64 trees, two threads and 12 training origins.
+
+| Scope | Selected trained model/ablation | Validation MAE | Held-out MAE | Held-out RMSE | Held-out WAPE |
+|---|---|---:|---:|---:|---:|
+| area/category | XGBoost A1 | 2.649053 | 2.898359 | 4.041271 | 33.229594% |
+| store/category | XGBoost A1 | 2.649053 | 2.898359 | 4.041271 | 33.229594% |
+| store/product | LightGBM A2 | 1.260323 | 1.238281 | 1.783304 | 56.787402% |
+
+These are computed synthetic, eligibility-conditional results. Equal area/store category scores reflect this small catalog's composition, not independent replications. The full metric files preserve baseline scores, bias, sample counts, scored-key hashes and stage labels. No universal winning algorithm, real-business accuracy or learned annual Christmas response is claimed. Calendar/seasonal training coverage remains explicit.
+
+### Commands actually executed and verification
+
+- `.\.venv\Scripts\python.exe -m pytest -q`: final **170 passed** in 102.92 seconds. Focused preparation/generator, reporting/export and later reporting/schema runs also passed during implementation.
+- `npm.cmd run test`: final **42 passed in 4 files**. New tests cover multi-year v2 import, store/date/event isolation, incomplete recorded subtotals, full-horizon rankings, unknown buyer geography and corruption with recomputed hashes; original v1 tests remain.
+- `npm.cmd run build`: final TypeScript/Vite production build passed. Nonfatal Zod comment annotations and ECharts-containing chunk-size advisory remain (approximately 1,076 kB minified / 357 kB gzip). No dependency installation or global execution-policy/Git-configuration change was made.
+- `npm.cmd run test:e2e`: final **6 Chromium tests passed**, with **no skips in this environment**. They exercised both original runs, the new multi-year example and the final fresh-kernel notebook ZIP, role/store/customer switching, historical/year filters, applied calendar context, exact raw forecast values, buyer product filtering, order counts, downloads, malformed bundles, mobile layout and no page JavaScript errors. Portable checkouts lacking local notebook artifacts explicitly skip the two local-artifact cases; computed-fixture cases remain portable.
+- `python scripts/build_intelligence_example.py --output artifacts/store_intelligence_revision --fixture fixtures/exports/store_intelligence_bundle.zip`: generated, trained, exported and validated the new actual example. Private input/research output stayed ignored. Its public copy was added without replacing the original example.
+- `python scripts/build_result_schema.py`: emitted v1 and v2 schemas. JSON Schema checks ran successfully for the v2 manifest, history, buyer records, forecast insights and geometry.
+- `python scripts/build_notebook.py`, then `python scripts/build_colab_source.py --update-notebook`: rebuilt the notebook and matching reviewed source. After final documentation/license packaging changes, the source pin was refreshed.
+- `python scripts/check_notebook.py --work artifacts/so_revision_notebook_final`: **24 code cells passed in a fresh local kernel**. Existing pinned dependencies were checked; pip installation was intentionally skipped by the local verification helper. Both output ZIPs were validated. Earlier local execution under `artifacts/so_revision_notebook` also passed.
+- `python scripts/verify_store_owner_artifacts.py`: **PASS** for source pin/resource inclusion, root/handoff notebook equality, executed-cell completeness, private/public ZIP validation, v1 compatibility, example-copy parity, original fixture/legacy preservation and **all 5 downloaded product-filtered CSV rows** against independently grouped source aggregates. Structured evidence is `artifacts/store_owner_revision_verification.json`.
+- The 390-pixel buyer map screenshot under ignored browser test results was visually inspected. The map, controls and table fit the viewport; the persistent synthetic notice remains visible.
+- `git diff --check`: passed; Windows LF/CRLF advisories were nonfatal. Initial Git inspection used a command-scoped safe-directory setting because the sandbox user differs from the repository owner; no global setting was changed.
+
+Initial frontend checks exposed a tooltip spread type error, a map fingerprint computed with Windows' default encoding rather than UTF-8, and an overly exact cross-language floating-point sum assertion. These were corrected: imported v2 ranking totals are displayed verbatim, derived sums use numerical tolerance, and geometry verification retains a canonical UTF-8 fingerprint. Browser iterations exposed ECharts replacing the accessible map description with NaN labels for unmapped areas, plus two exact-label test locators; explicit descriptions and role-based selectors resolved them. Final passing results above supersede those failed iterations, which are not concealed as passes.
+
+### Remaining verification and limitations
+
+Google-hosted Colab dependency installation, upload/restart prompts and downloads remain **NOT VERIFIED**. Local fresh-kernel execution and exact notebook-export-to-browser parity passed. Firefox/WebKit, physical-device testing, hosting deployment and a new full-budget standard/extended-catalog research benchmark were not run. The four-profile tiny regression suite and multi-year small-catalog functional run passed.
+
+Historical sales remain coverage-qualified subtotals; unknown buyer areas are not estimated. Geographic future forecasting, calibrated intervals, latent unmet demand, production authentication, FastAPI and production Bale integration remain outside scope. Large exports retain explicit archive budgets and fail rather than silently truncate history. Sources with no matching PSGC shapes retain known-area tables without invented map locations. Trained-only publication can underperform a baseline, which remains reported.
+
+For the concrete handoff, upload the notebook and source ZIP together from `artifacts/colab` to a fresh Colab CPU runtime; run and download private research and synthetic website ZIPs separately. From `website/`, launch `npm.cmd run dev`, import the website ZIP or choose **Open store intelligence example**, select a store and explore Overview, Seasonal Demand and Geographic Sales. Browser imports do not retrain models.

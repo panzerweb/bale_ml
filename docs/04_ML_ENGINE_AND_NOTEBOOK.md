@@ -1,5 +1,7 @@
 # Machine Learning Engine and Colab Notebook Specification
 
+**Current revision:** publish the best trained ML candidate by validation MAE; retain baseline comparisons and underperformance warnings. SO reporting uses reusable `insights` modules and notebook sections 19A–19D. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 ## 1. Research questions and task boundaries
 
 **RQ1:** Of LightGBM, XGBoost and Random Forest, which gives the most reliable out-of-time seven-day predictions of completed sales units for participating stores/categories/products, relative to sensible baselines?

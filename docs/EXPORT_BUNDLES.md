@@ -1,4 +1,6 @@
-# Phase 5 result exports, version 1.0.0
+# Result exports: website 2.0.0 and legacy 1.0.0 imports
+
+Current exports add full-period recorded store history, historical event/year summaries, buyer-delivery aggregates, seven-day rankings/calendar context and pinned Panabo polygons. Both Python and website importers retain v1. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md) and `schemas/website-results-v2.schema.json`. The original 90-day nullable training-observation file remains separate from full-period recorded history. Private research includes `store_owner_insights.json`; website export remains synthetic-only. The details below describing v1 remain compatibility reference.
 
 Call `export_bundles(result, input_bundle, prepared, output_dir)` from `bale_ml.exports`. Identity, input hashes, source kind and preparation issue time must agree. Existing differing output is refused unless overwrite is explicit. Exports are read back and validated.
 

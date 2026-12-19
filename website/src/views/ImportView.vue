@@ -5,6 +5,7 @@ import { inspectSource, type SourcePreview } from '../data/importer'
 import { MAX_COMPRESSED } from '../data/archive'
 import DataTable from '../components/DataTable.vue'
 const exampleUrl = `${import.meta.env.BASE_URL}examples/website_demo_bundle.zip`
+const intelligenceUrl = `${import.meta.env.BASE_URL}examples/store_intelligence_bundle.zip`
 const runs = useRunsStore()
 const previews = ref<SourcePreview[]>([]), rawError = ref(''), rawBusy = ref(false)
 async function results(event: Event) {
@@ -15,6 +16,7 @@ async function results(event: Event) {
   ;(event.target as HTMLInputElement).value = ''
 }
 async function example() { try { const r = await fetch(exampleUrl); if (!r.ok) throw new Error('Example asset unavailable'); await runs.load(new Uint8Array(await r.arrayBuffer())) } catch (e) { runs.error = String(e) } }
+async function intelligence() { try { const r = await fetch(intelligenceUrl); if (!r.ok) throw new Error('Example asset unavailable'); await runs.load(new Uint8Array(await r.arrayBuffer())) } catch (e) { runs.error = String(e) } }
 async function raw(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (!file) return
@@ -30,6 +32,7 @@ async function raw(event: Event) {
     <section class="panel"><span class="step">01 / Verified results</span><h2>Import forecast results</h2><p>Choose <strong>website_demo_bundle.zip</strong>. Source archives and private research bundles are rejected. Import does not train or execute models.</p>
       <label class="file-control">Forecast results ZIP<input type="file" accept=".zip" :disabled="runs.busy" @change="results"></label>
       <button class="primary" :disabled="runs.busy" @click="example">Open computed example</button><p class="fine">The small example uses actual synthetic CPU results with a four-tree verification budget, not a real-business accuracy benchmark.</p>
+      <button :disabled="runs.busy" @click="intelligence">Open store intelligence example</button><p class="fine">Version 2 · small catalog with multi-year synthetic history, historical seasons and buyer-area map. Four-tree functional verification, not research accuracy evidence.</p>
       <p v-if="runs.busy" role="status">Verifying archive, hashes and record references…</p><p v-if="runs.error" class="error" role="alert">{{ runs.error }}. Your previous run remains available.</p><p v-if="runs.success" class="success" role="status">{{ runs.success }} <RouterLink to="/research/overview">Explore this run →</RouterLink></p>
     </section>
     <section class="panel"><span class="step">02 / Structure only</span><h2>Inspect raw dataset</h2><p><strong>Raw dataset imports do not train models.</strong> Preview CSV columns, row counts and up to five records per table. This is not source cleaning or forecast validation.</p><p>Avoid real private transactions on a shared computer. Previews stay in memory and are not saved or sent to a server.</p>

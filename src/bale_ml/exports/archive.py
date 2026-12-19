@@ -112,11 +112,11 @@ def zip_bytes(payloads, manifest):
     return buffer.getvalue()
 
 
-def verify_manifest(payloads, kind):
+def verify_manifest(payloads, kind, *, versions=("1.0.0",)):
     require("manifest.json" in payloads, "Missing manifest.json")
     manifest = parse_json(payloads["manifest.json"])
     require(isinstance(manifest, dict) and manifest.get("bundle_type") == kind, "Wrong bundle type")
-    require(manifest.get("schema_version") == "1.0.0", "Unsupported result schema version")
+    require(manifest.get("schema_version") in versions, "Unsupported result schema version")
     files = manifest.get("files", [])
     require(isinstance(files, list) and all(isinstance(r, dict) for r in files), "Invalid file declarations")
     names = [row.get("path") for row in files]

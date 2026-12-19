@@ -1,5 +1,7 @@
 # Synthetic Dataset Generation Specification
 
+**Current revision:** generator v2.1.0 retains four scenarios and adds buyer mappings to `geographic_patterns`, independently of telemetry. Preserve old archives; see [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 ## 1. Goal and truthfulness
 
 Build deterministic, **realistically structured** historical e-commerce/POS data for testing the machine-learning code and presenting a convincing, explainable simulation. The records are **not real sales** and must never be described as evidence of actual demand in Panabo or for actual businesses. The purpose of realistic text labels is readability, **not** concealment of provenance.

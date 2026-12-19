@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 import math
 import re
+import json
 
 import pandas as pd
 
@@ -17,6 +18,7 @@ REQUIRED = frozenset({"manifest.json", "experiment_summary.json", "metric_compar
     "insights/geographic_trends.json", "insights/seasonal_trends.json", "insights/customer_recommendations.json",
     "demo/stores.json", "demo/customers.json", "demo/catalog.json", *FORECAST_PATHS.values()})
 OPTIONAL = frozenset({"history/observations.json", "insights/seasonal_calendar.json", "feature_ablations.json", "feature_dictionary.json"})
+V2_PATHS = frozenset({"insights/store_history.json", "insights/buyer_sales.json", "insights/forecast_context.json", "geographic/buyer_areas.geojson"})
 FORECAST_FIELDS = ("run_id", "task_scope", "store_id", "area_id", "category_id", "product_id", "variant_id", "forecast_issue_time", "forecast_date", "horizon_day", "predicted_units", "unit_label", "method", "ablation", "model_version", "forecast_status", "coverage_status", "limitation_codes")
 METRIC_FIELDS = ("run_id", "dataset_id", "task_scope", "stage", "method", "ablation", "metric_name", "value", "rows", "groups", "folds", "scored_key_sha256", "window_start", "window_end")
 
@@ -111,7 +113,7 @@ def website_payloads(result, bundle, prepared, *, history_days=90):
     stores = [dict(store_id=r["store_id"], store_name=r["store_name"], area_id=r["store_area_id"],
         active_from=r["active_from"], active_status="active" if active(r, prepared.snapshot.issue_time.tz_convert("Asia/Manila").date()) else "inactive") for r in t["stores.csv"]]
     customers = [{key: row[key] for key in ("customer_id", "display_name", "area_id", "preferred_category_id")} for row in bundle.tables.get("customers_demo.csv", [])]
-    catalog = dict(areas=[{key: r[key] for key in ("area_id", "city", "barangay")} for r in t["areas.csv"]],
+    catalog = dict(areas=[{key: r[key] for key in ("area_id", "city", "barangay")} | {"psgc_code": r.get("psgc_code") or None} for r in t["areas.csv"]],
         categories=[{key: r[key] for key in ("category_id", "category_name")} for r in t["categories.csv"]],
         products=[{key: r[key] for key in ("product_id", "variant_id", "category_id", "product_name", "variant_name", "unit_label")} for r in t["products.csv"]],
         offerings=[{key: r[key] for key in ("store_id", "product_id", "variant_id", "effective_from", "effective_until", "status")} for r in t["product_offerings.csv"]])
@@ -150,12 +152,22 @@ def website_payloads(result, bundle, prepared, *, history_days=90):
     from bale_ml.features.engineering import feature_dictionary
     payloads["feature_ablations.json"] = json_bytes(records(ablation_deltas(result.metrics)))
     payloads["feature_dictionary.json"] = json_bytes(feature_dictionary())
+    from bale_ml.insights import store_owner_insights
+    from bale_ml.geography import buyer_boundaries
+    insights = store_owner_insights(prepared, result)
+    # Compact full-period aggregates preserve archive budgets; no raw identities.
+    def compact(value):
+        return json.dumps(clean_json(value), ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    payloads["insights/store_history.json"] = compact({k: insights[k] for k in ("source_start_date", "source_end_date", "daily_sales", "seasonal_sales", "selection_policy", "limitations")})
+    payloads["insights/buyer_sales.json"] = compact(insights["buyer_sales"])
+    payloads["insights/forecast_context.json"] = compact(dict(daily_context=insights["forecast_context"], rankings=insights["forecast_rankings"]))
+    payloads["geographic/buyer_areas.geojson"] = compact(buyer_boundaries(t["areas.csv"]))
     return payloads
 
 
 def make_website_bundle(result, bundle, prepared, *, history_days=90):
     provenance = result.summary.get("provenance", {})
-    manifest = dict(schema_version="1.0.0", bundle_type="bale_ml_website_results", run_id=result.summary["run_id"], dataset_id=result.summary["dataset_id"],
+    manifest = dict(schema_version="2.0.0", bundle_type="bale_ml_website_results", run_id=result.summary["run_id"], dataset_id=result.summary["dataset_id"],
         data_kind="synthetic", notice=SYNTHETIC_NOTICE, export_visibility="synthetic_demo_only", generated_at_utc=datetime.now(timezone.utc).isoformat(),
         timezone="Asia/Manila", forecast_target=FORECAST_TARGET, forecast_issue_date=str(prepared.snapshot.issue_time.tz_convert("Asia/Manila").date()),
         horizon_days=7, geography_basis="store_origin", source_revision=provenance.get("source_revision"),
@@ -167,8 +179,9 @@ def make_website_bundle(result, bundle, prepared, *, history_days=90):
 
 
 def _validate_website_bundle(source):
-    payloads = read_archive(source, allowed=lambda name: name in REQUIRED | OPTIONAL, max_files=len(REQUIRED | OPTIONAL), max_total=256*1024**2)
-    manifest = verify_manifest(payloads, "bale_ml_website_results")
+    payloads = read_archive(source, allowed=lambda name: name in REQUIRED | OPTIONAL | V2_PATHS, max_files=len(REQUIRED | OPTIONAL | V2_PATHS), max_total=256*1024**2)
+    manifest = verify_manifest(payloads, "bale_ml_website_results", versions=("1.0.0", "2.0.0"))
+    require(V2_PATHS | OPTIONAL <= set(payloads) if manifest["schema_version"] == "2.0.0" else not V2_PATHS.intersection(payloads), "Version-specific reporting payloads missing/unexpected")
     require(REQUIRED <= set(payloads), "Missing required website payloads")
     require(manifest.get("data_kind") == "synthetic" and manifest.get("notice") == SYNTHETIC_NOTICE and manifest.get("export_visibility") == "synthetic_demo_only", "Website provenance/privacy mismatch")
     require(manifest.get("timezone") == "Asia/Manila" and manifest.get("horizon_days") == 7 and manifest.get("geography_basis") == "store_origin" and manifest.get("forecast_target") == FORECAST_TARGET, "Unsupported forecast semantics")
@@ -203,7 +216,7 @@ def _validate_website_bundle(source):
                 _label(row[field])
             output[key] = row
         return output
-    areas = identity_map(catalog["areas"], ("area_id",), ("area_id", "city", "barangay"), ("city", "barangay"))
+    areas = identity_map(catalog["areas"], ("area_id",), ("area_id", "city", "barangay", "psgc_code"), ("city", "barangay"))
     categories = identity_map(catalog["categories"], ("category_id",), ("category_id", "category_name"), ("category_name",))
     products = identity_map(catalog["products"], ("product_id", "variant_id"), ("product_id", "variant_id", "category_id", "product_name", "variant_name", "unit_label"), ("product_name", "variant_name", "unit_label"))
     stores = identity_map(data["demo/stores.json"], ("store_id",), ("store_id", "store_name", "area_id", "active_from", "active_status"), ("store_name",))
@@ -307,6 +320,9 @@ def _validate_website_bundle(source):
         require(_time(row["known_at"]).date() <= issue and row["geographic_scope"] in {"global", "area", "store"}, "Invalid calendar knowledge/scope")
         require(row["geographic_scope"] != "area" or (row["scope_id"],) in areas, "Unknown calendar area")
         require(row["geographic_scope"] != "store" or (row["scope_id"],) in stores, "Unknown calendar store")
+    if manifest["schema_version"] == "2.0.0":
+        from .store_validation import validate_store_reporting
+        validate_store_reporting(data, manifest, stores, products, categories, areas, summary)
     # Reject raw histories/PII fields even when injected into otherwise permitted files.
     forbidden = {"transaction_id", "transaction_item_id", "customer_id_hash", "event_datetime", "raw_json", "email", "phone", "address", "street_address", "password"}
     def privacy(value):

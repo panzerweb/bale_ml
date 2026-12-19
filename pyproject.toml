@@ -29,7 +29,7 @@ bale-ml = "bale_ml.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bale_ml = ["py.typed"]
+bale_ml = ["py.typed", "geography/*.geojson", "geography/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

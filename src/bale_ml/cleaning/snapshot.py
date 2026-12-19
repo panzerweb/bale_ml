@@ -259,9 +259,15 @@ def clean_snapshot(bundle: InputBundle, issue_time: datetime, *, source_timezone
     # conflict by actual business fields rather than the order of error detection.
     reasons_by_row = {index: row.pop("_reasons") for index, _, row in transactions}
     transactions = deduplicate("transactions.csv", transactions, IDENTITY)
+    order_dates = defaultdict(set)
+    for index, _, row in transactions:
+        if not reasons_by_row[index] and row["transaction_status"] == "completed" and row["event_time"] <= issue:
+            order_dates[row["store_id"], row["transaction_id"]].add(row["date"])
     accepted = []
     for index, raw, row in transactions:
         reasons = reasons_by_row[index]
+        if len(order_dates[row.get("store_id"), row.get("transaction_id")]) > 1:
+            reasons = (*reasons, "inconsistent_order_completion_dates")
         if reasons:
             record("transactions.csv", index, raw, ";".join(reasons))
             inferred = products.get((row.get("product_id"), row.get("variant_id")), {}).get("category_id")
@@ -369,7 +375,11 @@ def clean_snapshot(bundle: InputBundle, issue_time: datetime, *, source_timezone
     tables["user_events.csv"] = final_events
     # Buyer geography is deliberately not a feature/target source for store-origin panels.
     buyers = []
-    known_orders = {(r["transaction_id"], r["store_id"]): r for r in accepted}
+    known_orders = {}
+    for sale in accepted:
+        key = sale["transaction_id"], sale["store_id"]
+        if key not in known_orders or sale["event_time"] > known_orders[key]["event_time"]:
+            known_orders[key] = sale
     for index, raw, row in visible("order_buyer_areas.csv"):
         sale = known_orders.get((row["transaction_id"], row["store_id"]))
         if sale is None or row["buyer_area_id"] not in areas or row["known_at"] < sale["event_time"]:

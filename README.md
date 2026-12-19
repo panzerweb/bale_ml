@@ -1,6 +1,6 @@
 # Bale ML Research & Simulation Lab
 
-**Phase 6: the static simulation website now imports verified synthetic result ZIPs, displays researcher/store/customer views and exports filtered results. Local notebook and Chromium checks passed; remote Google Colab completion remains unverified.**
+**Store Owner revision:** v2 exports add historical event/year rankings, full-period store history, buyer-delivery barangay sales with a public-boundary map, and seven-day trained-model forecasts. Original v1 imports and researcher/customer views remain. See [revision contract and commands](docs/STORE_OWNER_REVISION.md); Google-hosted Colab execution remains unverified.
 
 Synthetic / Simulated Data — Not Actual Store Sales. `data_kind: synthetic`.
 
@@ -35,7 +35,7 @@ npm run test:e2e
 ## Architecture and current limits
 
 - `src/bale_ml` is the single Python implementation location. Typed experiment settings reject naive issue timestamps, unsupported horizons and invalid scope selections. Issue-time preparation, CPU models/baselines, chronological evaluation, ablations, refusals and separate private/public result ZIP exports are implemented.
-- The website uses Vue, TypeScript, Vite, Tailwind, Pinia, Router, ECharts, Zod and JSZip. It validates ZIP headers, streaming expansion, CRC/SHA-256, schemas, identities, dates, values and privacy before activating a run. Research dashboards, store-only forecasts, synthetic customer rankings, separate raw-source inspection and local exports are available. Leaflet is deferred until coordinates are verified.
+- The website uses Vue, TypeScript, Vite, Tailwind, Pinia, Router, ECharts, Zod and JSZip. It validates ZIP headers, streaming expansion, CRC/SHA-256, schemas, identities, dates, values and privacy before activating a run. Research dashboards, store-only forecasts/history, a verified buyer-area polygon map, synthetic customer rankings, separate raw-source inspection and local exports are available.
 - `Bale_Product_Demand_Forecasting_v2.ipynb` provides 22 readable chapters, a pinned source upload/bootstrap, CPU installation, generation/input upload, training, diagnostics, forecasts, narrative and validated downloads. The legacy notebook remains unchanged as reference.
 - Generated data, archives, private records, environments and model binaries are ignored. Deliberate tiny sanitized CSV/ZIP fixtures are allowed, including the explicitly selected website example. Private research ZIPs remain excluded.
 
@@ -65,7 +65,7 @@ python scripts/generate_synthetic_data.py --profile seasonal_behavior --size tin
 python scripts/train_experiment.py artifacts/inputs/seasonal_behavior_tiny_forecast_ready.zip --issue-time 2026-11-30T23:59:59+08:00 --output artifacts/experiments/seasonal_tiny
 ```
 
-The installed equivalent is `bale-ml train`. It compares Random Forest, XGBoost, LightGBM and two baselines on identical eligible scored keys, selects using validation MAE, reports the held-out final week, then refits the frozen selection for seven-day forecasts. Unknown or unsupported rows are withheld, not filled with invented zeros. Recommendations are a separate rule-based synthetic ranking.
+The installed equivalent is `bale-ml train`. It compares Random Forest, XGBoost, LightGBM and two baselines on identical eligible scored keys, selects the best trained candidate using validation MAE, reports it alongside the fixed baseline on the held-out final week, then refits the frozen trained selection. Stronger baselines remain visible. Unknown or unsupported rows are withheld, not filled with invented zeros. Recommendations remain a separate rule-based ranking.
 
 Use new `*_forecast_ready.zip` filenames to preserve previous inputs. Generator v2.0.2 declares ongoing normal offerings beyond the historical cutoff; original v2.0.1 ZIPs correctly retain explicit expirations and may yield withheld future forecasts. No old source ZIPs are silently extended. See the [training/evaluation guide](docs/TRAINING_AND_EVALUATION_GUIDE.md) for schedule, budgets, metrics, scope/coverage caveats and APIs. Outputs in `artifacts/experiments/` are private CSV/JSON research intermediates, not website result bundles.
 
@@ -79,6 +79,6 @@ The notebook verifies the entire source SHA-256 before executing source or insta
 
 From `website/`, run `npm.cmd run dev` on Windows (`npm run dev` elsewhere), open the printed localhost URL, and choose **Import**. Import the `website_demo_bundle.zip` produced by Colab or choose **Open computed example**. Switch the researcher/store-owner/customer perspective and imported run; use filtered CSV/JSON, chart PNG or printable HTML downloads. Nothing is uploaded externally or persisted across reloads. Store/customer selectors are a public synthetic simulation, not authentication.
 
-The [website run guide](docs/WEBSITE_RUN_GUIDE.md) explains launch/build commands, routes, result versus source import, filters, comparison caveats, limits and repeatable tests. The existing Phase 5 notebook/source handoff remains usable; Phase 6 changes do not require reuploading source just to use the website. Rebuild a matching notebook/source pair whenever you intentionally regenerate the source release.
+The [website run guide](docs/WEBSITE_RUN_GUIDE.md) explains launch/build commands, routes, result versus source import, filters and repeatable tests. Rebuild and upload the revised matching notebook/source pair to generate v2 intelligence outputs. Existing v1 results remain importable with unavailable states for the new reporting.
 
-See [implementation report](docs/IMPLEMENTATION_REPORT.md) for actual verification and [legacy audit](docs/LEGACY_AUDIT.md) for migration findings. Continue on user-selected `revised_ml`; preserve existing work. No FastAPI, production Bale integration or real account authentication is in scope.
+See [implementation report](docs/IMPLEMENTATION_REPORT.md) for actual verification and [legacy audit](docs/LEGACY_AUDIT.md) for migration findings. Continue incrementally on `feature/intelligence_v2`; preserve existing work. No FastAPI, production Bale integration or real account authentication is in scope.

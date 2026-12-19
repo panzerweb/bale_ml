@@ -1,5 +1,7 @@
 # Run the Phase 6 simulation website
 
+**Store Owner revision:** import a v2 notebook result or choose **Open store intelligence example**. Store Overview includes historical date filters and independent product/category seven-day rankings. Seasonal Demand selects an event/year, compares eligible historical occurrences and labels the fixed upcoming horizon. Geographic Sales filters buyer-delivery sales and distinct orders by date/product/category, showing unknown coverage and a verified local polygon map. Original v1 results display unavailable messages for the new reporting. No map tiles/API/training server is required. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 The site reads **computed synthetic results** from Colab. It does not run Python, train models, contact production Bale, or upload selected files. No backend or account credentials are required.
 
 ## Start locally
@@ -40,11 +42,11 @@ The separate **Inspect raw dataset** widget accepts a CSV or canonical `bale-ml-
 ## Limits and interpretation
 
 - Runs and raw previews stay in memory; reload clears them. Up to five runs can be held. Profile selectors are not authentication or a privacy boundary.
-- Results accept compressed ZIPs up to 128 MiB, total declared expansion up to 256 MiB, entry size up to 128 MiB and at most 18 documented files. Headers are checked before streaming decompression, which stops if actual expansion exceeds the declared size. Duplicate paths, traversal, binaries, scripts, symlinks, unsupported compression, CRC/hash failures, duplicate JSON keys, malformed values and invalid references are refused.
+- Results accept compressed ZIPs up to 128 MiB, total declared expansion up to 256 MiB, entry size up to 128 MiB and at most 22 documented files (18 for v1). Headers are checked before streaming decompression, which stops if actual expansion exceeds the declared size. Duplicate paths, traversal, binaries, scripts, symlinks, unsupported compression, CRC/hash failures, duplicate JSON keys, malformed values and invalid references are refused.
 - Raw inspection is limited to 64 MiB ZIP expansion and 16 MiB per CSV. It is not a replacement for Python validation.
 - Recorded sales are not latent unmet demand. Store-origin observations are not citywide population estimates or delivery geography. Unknown observations remain gaps; a zero-denominator percentage/WAPE is unavailable. Independently modeled scopes are not reconciled.
-- Event overlaps are calendar facts, not changed predictions or causal uplift. The timeline covers the last 90 source days and seven future dates. Sparse supervised seasonal coverage is displayed.
-- No coordinates were invented, so geographic comparisons use charts/tables. No calibrated confidence intervals or inventory warning system was added.
+- Event overlaps are calendar facts, not changed predictions or causal uplift. Research timelines retain the last 90 source days; v2 store historical reporting covers the declared source period. Predictions always cover only seven future dates. Sparse supervised seasonal coverage is displayed.
+- Buyer-delivery geography uses verified public Panabo polygons with PSGC joins, alongside tables and unknown-area totals. No household points or coordinates are invented. No calibrated confidence intervals or inventory warning system was added.
 - The current static JavaScript bundle includes ECharts and triggers Vite's chunk-size advisory (about 953 kB minified / 319 kB gzip). Other browser engines, physical devices and remote hosting remain unverified. Desktop Chromium and 390-pixel mobile viewports were checked locally.
 
 ## Repeat checks

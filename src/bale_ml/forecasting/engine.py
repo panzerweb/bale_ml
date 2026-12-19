@@ -299,7 +299,7 @@ def run_experiment(config: ExperimentConfig, input_bundle: InputBundle | Path | 
             validation_parts.append(score(day, scope, candidates, "validation"))
     validation_predictions = pd.concat(validation_parts, ignore_index=True)
     validation_metrics = compare_predictions(validation_predictions)
-    selected = select_validation(validation_metrics)
+    selected = select_validation(validation_metrics.loc[validation_metrics.method.isin(TREE_METHODS)])
     best_baselines = select_validation(validation_metrics.loc[validation_metrics.method.isin(BASELINES)])
     # Freeze choices BEFORE evaluating any final-test outcomes. No fallback uses test MAE.
     selection_json = json.dumps(selected, sort_keys=True)
@@ -348,7 +348,7 @@ def run_experiment(config: ExperimentConfig, input_bundle: InputBundle | Path | 
         notice=SYNTHETIC_NOTICE if bundle.manifest["data_kind"] == "synthetic" else "Private research — not approved for website export",
         forecast_target=FORECAST_TARGET, feature_version=FEATURE_VERSION, generated_at_utc=datetime.now(timezone.utc).isoformat(),
         forecast_issue_time=_issue(cutoff).isoformat(), horizon_days=7, geography_basis="store_origin",
-        approach="pooled_direct_horizon_with_frozen_issue_features", settings=asdict(settings),
+        approach="pooled_direct_horizon_trained_models_validation_MAE", settings=asdict(settings),
         random_seed=config.seed, source_start_date=bundle.manifest["start_date"], source_end_date=bundle.manifest["end_date"],
         training_calendar_coverage=training_calendar_coverage,
         schedule={key: [str(d) for d in value] if isinstance(value, list) else str(value) for key, value in schedule.items()},

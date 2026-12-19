@@ -23,7 +23,7 @@ from .catalog import (
     REGISTRY_SOURCE, SHOP_TYPES, STORE_ROSTER,
 )
 
-GENERATOR_VERSION = "commerce-synthetic-v2.0.2"
+GENERATOR_VERSION = "commerce-synthetic-v2.1.0"
 SIZES = {"tiny": (4, 4, 4, 4), "standard": (32, 10, 10, 6), "extended": (80, 16, 10, 6)}
 MANILA = ZoneInfo("Asia/Manila")
 
@@ -388,6 +388,14 @@ def generate_bundle(config: GenerationConfig, output: Path | str, *, overwrite: 
         mutation_counts, ledger = _mutate(config, tables["transactions.csv"])
     if config.profile == "seasonal_behavior":
         _interactions(config, tables)
+    elif config.profile == "geographic_patterns":
+        # Delivery evidence is independent of optional customer telemetry.
+        rng = np.random.default_rng(np.random.SeedSequence([config.seed, 998]))
+        for row in tables["transactions.csv"]:
+            if row["sales_channel"] == "online" and rng.random() < .8:
+                area = tables["areas.csv"][int(rng.integers(len(tables["areas.csv"])))]
+                tables["order_buyer_areas.csv"].append(dict(transaction_id=row["transaction_id"], store_id=row["store_id"],
+                    buyer_area_id=area["area_id"], known_at=row["known_at"]))
     included = {name: rows for name, rows in tables.items() if rows or name not in OPTIONAL_TABLES}
     payloads = {name: csv_bytes(TABLE_COLUMNS[name], rows) for name, rows in included.items()}
     counts = {name: len(rows) for name, rows in included.items()}

@@ -1,12 +1,14 @@
 import { z } from 'zod'
 import * as c from '../contracts/results'
 import { decode, ensure, readZip, sha256, strictJson } from './archive'
+import { validateStoreReporting } from './reporting'
 
 export const forecastPaths = ['forecasts/area_categories.json', 'forecasts/store_categories.json', 'forecasts/store_products.json']
 export const requiredPaths = ['manifest.json', 'experiment_summary.json', 'metric_comparison.json', 'backtest_chart_points.json', 'data_quality_summary.json',
   ...forecastPaths, 'insights/geographic_trends.json', 'insights/seasonal_trends.json', 'insights/customer_recommendations.json', 'demo/stores.json', 'demo/customers.json', 'demo/catalog.json']
 export const optionalPaths = ['history/observations.json', 'insights/seasonal_calendar.json', 'feature_ablations.json', 'feature_dictionary.json']
-const allowed = new Set([...requiredPaths, ...optionalPaths])
+export const v2Paths = ['insights/store_history.json', 'insights/buyer_sales.json', 'insights/forecast_context.json', 'geographic/buyer_areas.geojson']
+const allowed = new Set([...requiredPaths, ...optionalPaths, ...v2Paths])
 const forbidden = new Set(['transaction_id', 'transaction_item_id', 'customer_id_hash', 'event_datetime', 'raw_json', 'email', 'phone', 'address', 'street_address', 'password'])
 function privacy(value: unknown) {
   if (typeof value === 'string') ensure(!/<\s*[a-zA-Z!/]|javascript:|data:text\/html/i.test(value), 'Unsafe HTML/script content in results')
@@ -24,7 +26,7 @@ const laterDay = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:0
 
 export async function importResults(bytes: Uint8Array): Promise<c.ImportedRun> {
   try {
-    const files = await readZip(bytes, name => allowed.has(name))
+    const files = await readZip(bytes, name => allowed.has(name), allowed.size)
     ensure(requiredPaths.every(p => files.has(p)), 'Missing required result file. Import website_demo_bundle.zip, not source or research ZIPs.')
     const parse = <T>(path: string, schema: z.ZodType<T>, fallback?: T): T => {
       const bytes = files.get(path)
@@ -35,6 +37,7 @@ export async function importResults(bytes: Uint8Array): Promise<c.ImportedRun> {
       return result.data
     }
     const manifest = parse('manifest.json', c.manifestSchema)
+    ensure(manifest.schema_version === '2.0.0' ? [...v2Paths, ...optionalPaths].every(p => files.has(p)) : v2Paths.every(p => !files.has(p)), 'Version-specific reporting payloads missing/unexpected')
     const names = unique(manifest.files, r => r.path, 'declared file')
     ensure(names.size === files.size - 1 && [...files.keys()].every(n => n === 'manifest.json' || names.has(n)), 'Manifest membership mismatch')
     for (const item of manifest.files) {
@@ -43,6 +46,7 @@ export async function importResults(bytes: Uint8Array): Promise<c.ImportedRun> {
       ensure(await sha256(payload) === item.sha256, `Checksum mismatch: ${item.path}`)
     }
     const summary = parse('experiment_summary.json', c.summarySchema)
+    const forecastInsights = manifest.schema_version === '2.0.0' ? parse('insights/forecast_context.json', c.forecastInsightsSchema) : { daily_context: [], rankings: [] }
     const run: c.ImportedRun = { manifest, summary,
       stores: parse('demo/stores.json', z.array(c.storeSchema)), customers: parse('demo/customers.json', z.array(c.customerSchema)),
       catalog: parse('demo/catalog.json', c.catalogSchema), forecasts: forecastPaths.flatMap(p => parse(p, z.array(c.forecastSchema))),
@@ -52,6 +56,10 @@ export async function importResults(bytes: Uint8Array): Promise<c.ImportedRun> {
       history: parse('history/observations.json', z.array(c.historySchema), []), calendar: parse('insights/seasonal_calendar.json', z.array(c.calendarSchema), []),
       ablations: parse('feature_ablations.json', z.array(c.ablationSchema), []), features: parse('feature_dictionary.json', z.array(c.featureSchema), []),
       archiveSha256: await sha256(bytes),
+      storeHistory: manifest.schema_version === '2.0.0' ? parse('insights/store_history.json', c.storeHistorySchema) : null,
+      buyerSales: manifest.schema_version === '2.0.0' ? parse('insights/buyer_sales.json', z.array(c.buyerSaleSchema)) : [],
+      forecastContext: forecastInsights.daily_context, forecastRankings: forecastInsights.rankings,
+      boundaries: manifest.schema_version === '2.0.0' ? parse('geographic/buyer_areas.geojson', c.boundariesSchema) : null,
     }
     const issue = manifest.forecast_issue_date
     ensure(summary.run_id === manifest.run_id && summary.dataset_id === manifest.dataset_id && summary.feature_version === manifest.feature_version, 'Summary identity/version mismatch')
@@ -132,6 +140,7 @@ export async function importResults(bytes: Uint8Array): Promise<c.ImportedRun> {
     for (const r of run.calendar) ensure(r.date_start <= r.date_end && Date.parse(r.known_at) <= Date.parse(summary.forecast_issue_time) &&
       (r.geographic_scope === 'global' || r.geographic_scope === 'area' && areas.has(r.scope_id) || r.geographic_scope === 'store' && stores.has(r.scope_id)), 'Invalid calendar reference/knowledge/period')
     for (const r of run.ablations) ensure(run.metrics.some(m => m.task_scope === r.task_scope && m.stage === 'validation' && m.method === r.method && m.ablation === r.ablation && m.metric_name === 'MAE' && m.value === r.MAE && m.scored_key_sha256 === r.scored_key_sha256), 'Ablation differs from measured validation')
+    if (manifest.schema_version === '2.0.0') await validateStoreReporting(run)
     return run
   } catch (error) {
     throw new Error(`Result import rejected: ${error instanceof Error ? error.message : String(error)}`)

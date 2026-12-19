@@ -1,5 +1,7 @@
 # Implementation Phases — Build Sequentially, Verify Each Gate
 
+**Current revision:** foundations below already exist. Do not reset or rebuild. Follow R0–R5 in [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md), recording new evidence separately.
+
 **Implementation style:** Codex should attempt the entire current-scope project in one coordinated run, but implement **sequential phases**, check working behavior, and log results. A phase is complete only when its concrete acceptance conditions pass. No need for FastAPI or Bale production integration.
 
 ## Phase 0 — Source audit, safety, new Git branch

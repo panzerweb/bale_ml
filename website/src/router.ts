@@ -15,6 +15,8 @@ export function createLabRouter(history: RouterHistory = createWebHashHistory())
       { path: '/import', component: ImportView },
       ...['overview', 'quality', 'models', 'features', 'geography', 'seasons', 'export'].map(section => ({ path: `/research/${section}`, component: ResearchView, meta: { section } })),
       { path: '/stores/:storeId?', component: StoreView },
+      { path: '/stores/:storeId/seasons', component: StoreView, meta: { storeSection: 'seasons' } },
+      { path: '/stores/:storeId/geography', component: StoreView, meta: { storeSection: 'geography' } },
       { path: '/customers/:customerId?', component: CustomerView },
       { path: '/about', component: AboutView },
       { path: '/:pathMatch(.*)*', component: FoundationView, meta: { title: 'Page unavailable', section: 'missing' } },

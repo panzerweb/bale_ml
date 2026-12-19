@@ -127,7 +127,7 @@ def test_fit_audit_labels_precede_issue_and_final_test_never_selects(experiment)
         if row.stage in {"validation", "test"}:
             assert date.fromisoformat(row.maximum_label_date) < date(2026, 11, 24)
     assert experiment.summary["test_used_for_selection"] is False
-    assert experiment.summary["selected_models"] == select_validation(experiment.metrics.loc[experiment.metrics.stage == "validation"])
+    assert experiment.summary["selected_models"] == select_validation(experiment.metrics.loc[(experiment.metrics.stage == "validation") & experiment.metrics.method.isin(TREE_METHODS)])
 
 
 def test_final_test_outcome_changes_cannot_change_validation_selection(input_bundle, experiment):

@@ -111,7 +111,7 @@ md("## 13. Baselines\nRepeat last week and the mean of the last four matching we
 md("## 14. Chronological evaluation\nEarlier training origins → validation weeks for selection → untouched final test week → refit the frozen choice for publication. The following dates are computed for this source.")
 code('''from datetime import date
 display(issue_schedule(date.fromisoformat(bundle.manifest["start_date"]), date.fromisoformat(bundle.manifest["end_date"]), settings))''')
-md("## 15. Train LightGBM, XGBoost and Random Forest\nPooled direct-horizon models cover days 1–7. This call performs all folds and ablations, validation selection, final-test evaluation and publication refit. CPU runtime depends on dataset size.")
+md("## 15. Train LightGBM, XGBoost and Random Forest\nPooled direct-horizon models cover days 1–7. Validation MAE selects the best trained ML candidate and ablation. Baselines remain comparisons even when they are stronger. The untouched final test cannot replace this choice. CPU runtime depends on dataset size.")
 code('''result = run_experiment(config, bundle, settings=settings)
 display(result.summary["selected_models"])''')
 md("## 16. Evaluation\nMAE, RMSE, predicted-minus-actual bias and WAPE are reported with scored counts. WAPE is null for zero actual totals. Worse-than-baseline results remain visible.")
@@ -138,6 +138,57 @@ if bundle.manifest["data_kind"] == "synthetic":
     display(json.loads(public_tables["insights/seasonal_trends.json"]))
 selected_store = bundle.tables["stores.csv"][0]["store_id"]
 display(result.forecasts.loc[result.forecasts.store_id == selected_store].head(21))'''.replace('from bale_ml.exports.website', 'import json\nfrom bale_ml.exports.website'))
+md("""### 19A. Historical product and category rankings (SO-01–SO-03)
+Choose a store and a historical date range below. These are **accepted recorded completed sales**, not unconstrained demand. A day excluded from training can still contain recorded sales: partial reporting retains a lower bound, and stockouts do not erase actual purchases. Category totals count sellable items/packages, not kilograms or litres.
+""")
+code('''from bale_ml.insights import store_owner_insights, summarize_history
+store_report = store_owner_insights(prepared, result)
+HISTORICAL_START = bundle.manifest["start_date"]
+HISTORICAL_END = bundle.manifest["end_date"]
+own_daily = [r for r in store_report["daily_sales"] if r["store_id"] == selected_store]
+historical_rankings = pd.DataFrame(summarize_history(own_daily, HISTORICAL_START, HISTORICAL_END))
+for scope in ("store_product", "store_category"):
+    display(historical_rankings.loc[historical_rankings.task_scope == scope].head(10))
+''')
+md("""### 19B. Historical seasonal event and year (SO-01–SO-02)
+Select an occurrence from the known calendar. Overlapping Ber Months and Christmas count the same recorded sale in separate analyses; never add those event totals. Growth requires a preceding-year occurrence with comparable length and complete observations in both periods. A short dataset cannot establish recurring annual seasonality.
+""")
+code('''events = prepared.snapshot.tables["seasonal_events.csv"]
+display(pd.DataFrame(events)[["event_id", "event_name", "date_start", "date_end", "geographic_scope"]])
+EVENT_ID = next((r["event_id"] for r in store_report["seasonal_sales"] if r["store_id"] == selected_store), None)
+selected_season = pd.DataFrame([r for r in store_report["seasonal_sales"] if r["store_id"] == selected_store and r["event_id"] == EVENT_ID])
+display(selected_season)
+if not selected_season.empty:
+    import matplotlib.pyplot as plt
+    category_sales = selected_season.loc[selected_season.task_scope == "store_category"]
+    if not category_sales.empty:
+        category_names = {r["category_id"]: r["category_name"] for r in prepared.snapshot.tables["categories.csv"]}
+        ax = category_sales.assign(name=category_sales.category_id.map(category_names)).plot.bar(x="name", y="recorded_units", legend=False)
+        ax.set(title="Selected-store historical seasonal recorded sales", ylabel="Sellable item units")
+        plt.show()
+''')
+md("""### 19C. Buyer delivery barangays (SO-04)
+Buyer delivery destinations are distinct from the store's location and are not proof of residence. Orders without a reliable known mapping remain unknown. Distinct order counts are calculated independently for all/category/product filters and must not be added across products. The website uses pinned public indicative Panabo polygons, joined by PSGC codes, with attribution.
+""")
+code('''buyer_sales = pd.DataFrame(store_report["buyer_sales"])
+if not buyer_sales.empty:
+    own_buyer = buyer_sales.loc[(buyer_sales.store_id == selected_store) & (buyer_sales.task_scope == "all")]
+    buyer_summary = own_buyer.groupby("buyer_area_id", dropna=False)[["recorded_units", "completed_orders"]].sum().sort_values("recorded_units", ascending=False)
+    display(buyer_summary)
+    print("Unknown areas remain a separate group; no residence or location is inferred.")
+else:
+    print("No accepted completed sales are available for buyer-area analysis.")
+''')
+md("""### 19D. Seven-day rankings and seasonal forecast context (SO-05–SO-06)
+These quantities come from fitted models. Separate product and category rankings require seven publishable dates; a withheld day leaves the total unavailable. Independently estimated category and product forecasts need not reconcile. Calendar membership is shown even if the best trained ablation did not use seasonal variables. Historical event selection never extends the horizon.
+""")
+code('''display(pd.DataFrame([r for r in store_report["forecast_rankings"] if r["store_id"] == selected_store]))
+display(pd.DataFrame([r for r in store_report["forecast_context"] if r["store_id"] == selected_store]))
+for scope, choice in result.summary["selected_models"].items():
+    baseline = result.summary["best_validation_baselines"][scope]
+    if baseline["validation_MAE"] < choice["validation_MAE"]:
+        print("BASELINE COMPARISON WARNING:", scope, baseline["method"], "has lower validation MAE than the published trained model.")
+''')
 md("## 20. Synthetic customer recommendations\nThese are transparent rule-based rankings for fictional profiles. They are not personal numerical ML forecasts; forecast MAE does not measure recommendation relevance.")
 code('''display(result.recommendations.head(15))''')
 md("## 21. Export and validate\nThe research ZIP is private and may include detailed audits. The website ZIP is synthetic-only and contains allowlisted result records, not raw sales or model binaries. Download both and keep them separate. Website import UI is delivered in Phase 6.")

@@ -1,5 +1,7 @@
 # Dataset Contracts — `bale-ml-input-v2`
 
+**Current revision:** no new required input columns. Historical recorded subtotals are distinct from nullable model targets; buyer mappings are optional delivery evidence. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md) for reporting semantics.
+
 ## Core principles
 
 One input is **one coherent bundle of linked data tables**, not one unrelated CSV per model. Synthetic and real inputs should share an explicit canonical format, while adapters can translate documented legacy datasets. Each source table carries stable IDs; input metadata reports origin and file hashes. `data_kind` is independent of display names.

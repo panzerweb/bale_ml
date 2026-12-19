@@ -1,5 +1,7 @@
 # Development workflow
 
+Current work is the incremental Store Owner revision on `feature/intelligence_v2`. Do not repeat old scaffold/reset steps. Follow the R0–R5 gates and exact commands in [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md); preserve historical reports and fixtures.
+
 Continue on `revised_ml`, as explicitly selected by the user. Read `Prompt.md` and the ordered specifications before implementation. Keep the legacy notebook unchanged until a verified replacement exists; preserve all unrelated work.
 
 ## Foundations

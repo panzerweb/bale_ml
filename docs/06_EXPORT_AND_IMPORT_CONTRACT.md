@@ -1,5 +1,7 @@
 # Export / Import Contract — Notebook to Website
 
+**Current revision:** website result 2.0.0 extends this historical v1 contract with full-period reporting, buyer delivery geography, forecast context/rankings and attributed polygons. Both importers retain 1.0.0. See [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md) and `schemas/website-results-v2.schema.json`.
+
 ## Purpose
 
 The boundary between the research environment (Python/Colab) and the static Vue website is a **versioned, self-contained ZIP**. There is **no Python backend** behind the website now. The same contract can later inform a read-only FastAPI model-serving layer, without making FastAPI a current dependency.

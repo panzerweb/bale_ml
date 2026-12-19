@@ -1,4 +1,4 @@
-import type { ForecastRecord, Geography, ImportedRun, MetricRecord, Recommendation, Scope } from '../contracts/results'
+import type { ForecastRecord, Geography, ImportedRun, MetricRecord, Recommendation, Scope, DailySale, SeasonalSale, BuyerSale } from '../contracts/results'
 import { ensure } from './archive'
 
 export interface ForecastDataSource {
@@ -8,6 +8,9 @@ export interface ForecastDataSource {
   getStoreForecast(runId: string, storeId: string): ForecastRecord[]
   getAreaTrends(runId: string, areaId?: string): Geography[]
   getRecommendations(runId: string, customerId: string): Recommendation[]
+  getStoreHistory(runId: string, storeId: string, start: string, end: string): DailySale[]
+  getSeasonalHistory(runId: string, storeId: string, eventId: string): SeasonalSale[]
+  getBuyerSales(runId: string, storeId: string, start: string, end: string): BuyerSale[]
 }
 export class ImportedBundleDataSource implements ForecastDataSource {
   private runs = new Map<string, ImportedRun>()
@@ -25,6 +28,9 @@ export class ImportedBundleDataSource implements ForecastDataSource {
   getStoreForecast(id: string, store: string) { return this.getRun(id)?.forecasts.filter(r => r.store_id === store && r.task_scope !== 'area_category') ?? [] }
   getAreaTrends(id: string, area?: string) { return this.getRun(id)?.geography.filter(r => !area || r.area_id === area) ?? [] }
   getRecommendations(id: string, customer: string) { return this.getRun(id)?.recommendations.filter(r => r.customer_id === customer).sort((a, b) => a.rank - b.rank) ?? [] }
+  getStoreHistory(id: string, store: string, start: string, end: string) { return this.getRun(id)?.storeHistory?.daily_sales.filter(r => r.store_id === store && r.date >= start && r.date <= end) ?? [] }
+  getSeasonalHistory(id: string, store: string, event: string) { return this.getRun(id)?.storeHistory?.seasonal_sales.filter(r => r.store_id === store && r.event_id === event) ?? [] }
+  getBuyerSales(id: string, store: string, start: string, end: string) { return this.getRun(id)?.buyerSales.filter(r => r.store_id === store && r.date >= start && r.date <= end) ?? [] }
 }
 
 /** Null is contagious: missing/censored dates never become summed zero sales. */

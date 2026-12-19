@@ -1,6 +1,6 @@
 # Documentation Index — Read After `Prompt.md`
 
-This pack is the **implementation brief** for a new `bale_ml` feature branch, **not yet an implemented notebook or website**. It combines earlier ML notebook and monorepo planning into a coordinated build contract.
+The package, notebook and website already exist. Current work is the incremental [Store Owner revision](STORE_OWNER_REVISION.md); its R0–R5 gates and result v2 contract supersede historical reset/scaffold instructions. Preserve original implementation evidence.
 
 ## Reading order and what each file owns
 

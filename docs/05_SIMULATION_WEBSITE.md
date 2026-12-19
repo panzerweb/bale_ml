@@ -1,5 +1,7 @@
 # Static Simulation Website — Functional and UI Requirements
 
+**Current revision:** synthetic-only store Overview, Seasonal Demand and Geographic Sales use imported v2 aggregates and a pinned polygon map. Preserve researcher/customer views and v1 imports; see [STORE_OWNER_REVISION.md](STORE_OWNER_REVISION.md).
+
 ## Goal
 
 Create an interactive **research/demo website** that reads and visualizes notebook-produced results. It must work independently of FastAPI, Python runtime, production Bale, private user accounts and remote databases. Its focus is **clarity, truthful provenance, reproducibility and readable role-specific insights**.

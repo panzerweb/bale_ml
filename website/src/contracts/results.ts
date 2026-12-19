@@ -52,14 +52,14 @@ const zeroCount = z.number().int().nonnegative()
 const strings = z.array(text)
 const numerical = z.number().finite()
 export const manifestSchema = z.strictObject({
-  schema_version: z.literal('1.0.0'), bundle_type: z.literal('bale_ml_website_results'),
+  schema_version: z.enum(['1.0.0', '2.0.0']), bundle_type: z.literal('bale_ml_website_results'),
   run_id: id, dataset_id: id, data_kind: z.literal('synthetic'), notice: z.literal(NOTICE),
   export_visibility: z.literal('synthetic_demo_only'), generated_at_utc: instant,
   timezone: z.literal('Asia/Manila'), forecast_target: z.literal('completed_sale_units_v2'),
   forecast_issue_date: day, horizon_days: z.literal(7), geography_basis: z.literal('store_origin'),
   source_revision: z.string().nullable(), source_working_tree_dirty: z.boolean().nullable(),
   package_code_sha256: hash.nullable(), feature_version: text,
-  files: z.array(z.strictObject({ path: text, sha256: hash, size_bytes: zeroCount })).max(17),
+  files: z.array(z.strictObject({ path: text, sha256: hash, size_bytes: zeroCount })).max(21),
 })
 const choice = z.strictObject({ method: text, ablation: text, scored_key_sha256: hash,
   selection_basis: z.literal('validation_MAE_only'), validation_MAE: nonnegative })
@@ -82,7 +82,7 @@ export const summarySchema = z.strictObject({
 export const storeSchema = z.strictObject({ store_id: id, store_name: label, area_id: id, active_from: day, active_status: z.enum(['active', 'inactive']) })
 export const customerSchema = z.strictObject({ customer_id: id, display_name: label, area_id: id, preferred_category_id: id })
 export const catalogSchema = z.strictObject({
-  areas: z.array(z.strictObject({ area_id: id, city: label, barangay: label })),
+  areas: z.array(z.strictObject({ area_id: id, city: label, barangay: label, psgc_code: z.string().regex(/^\d{10}$/).nullable().optional() })),
   categories: z.array(z.strictObject({ category_id: id, category_name: label })),
   products: z.array(z.strictObject({ product_id: id, variant_id: id, category_id: id, product_name: label, variant_name: label, unit_label: label })),
   offerings: z.array(z.strictObject({ store_id: id, product_id: id, variant_id: id, effective_from: day, effective_until: day.nullable().or(z.literal('')), status: z.enum(['active', 'inactive', 'discontinued']) })),
@@ -125,9 +125,40 @@ export type CalendarEvent = z.infer<typeof calendarSchema>
 export type Ablation = z.infer<typeof ablationSchema>
 export type Feature = z.infer<typeof featureSchema>
 export type Quality = z.infer<typeof qualitySchema>
+const storeScope = z.enum(['store_product', 'store_category'])
+const itemIdentity = { store_id: id, task_scope: storeScope, category_id: id, product_id: id.nullable(), variant_id: id.nullable() }
+export const dailySaleSchema = z.strictObject({ ...itemIdentity, date: day, recorded_units: nonnegative, observation_status: historySchema.shape.observation_status, unit_label: text })
+export const seasonalSaleSchema = z.strictObject({ ...itemIdentity, recorded_units: nonnegative, unit_label: text, period_start: day, period_end: day,
+  expected_days: count, available_days: zeroCount, complete_days: zeroCount, period_complete: z.boolean(), limitation_codes: strings,
+  event_id: id, event_type: text, event_name: label, year: z.number().int(), growth_pct: numerical.nullable(), comparison_event_id: id.nullable() })
+export const storeHistorySchema = z.strictObject({ source_start_date: day, source_end_date: day, daily_sales: z.array(dailySaleSchema), seasonal_sales: z.array(seasonalSaleSchema),
+  selection_policy: z.literal('trained_models_validation_MAE'), limitations: strings })
+export const buyerSaleSchema = z.strictObject({ ...itemIdentity, task_scope: z.enum(['all', 'store_product', 'store_category']), category_id: id.nullable(),
+  date: day, recorded_units: nonnegative, buyer_area_id: id.nullable(), completed_orders: count })
+export const forecastContextSchema = z.strictObject({ task_scope: scopeSchema, store_id: id.nullable(), area_id: id, category_id: id, product_id: id.nullable(), variant_id: id.nullable(),
+  forecast_date: day, seasonal_features_used: z.boolean(), event_ids: z.array(id) })
+export const forecastRankingSchema = z.strictObject({ ...itemIdentity, seven_day_units: nonnegative.nullable(), unit_label: text, published_days: z.number().int().min(0).max(7), rank: count.nullable() })
+export const forecastInsightsSchema = z.strictObject({ daily_context: z.array(forecastContextSchema), rankings: z.array(forecastRankingSchema) })
+const position = z.tuple([z.number().finite().min(120).max(130), z.number().finite().min(4).max(22)])
+const ring = z.array(position).min(4)
+export const boundariesSchema = z.strictObject({ type: z.literal('FeatureCollection'),
+  source_url: z.literal('https://github.com/faeldon/philippines-json-maps/tree/c723de5be61a2445cb1494d4f8c00ec211a30601'),
+  source_sha256: z.literal('4deb3dc5c5c613f5dbaf747fab314a6d20c18610db205b8a8caf0a0cc6ad510c'),
+  attribution: text, crs_name: z.literal('EPSG:4326'), features: z.array(z.strictObject({ type: z.literal('Feature'),
+    properties: z.strictObject({ psgc_code: z.string().regex(/^1102315\d{3}$/), barangay: label, area_id: id.nullable() }),
+    geometry: z.discriminatedUnion('type', [z.strictObject({ type: z.literal('Polygon'), coordinates: z.array(ring).min(1) }),
+      z.strictObject({ type: z.literal('MultiPolygon'), coordinates: z.array(z.array(ring).min(1)).min(1) })]) })).length(40) })
+export type DailySale = z.infer<typeof dailySaleSchema>
+export type SeasonalSale = z.infer<typeof seasonalSaleSchema>
+export type StoreHistory = z.infer<typeof storeHistorySchema>
+export type BuyerSale = z.infer<typeof buyerSaleSchema>
+export type ForecastContext = z.infer<typeof forecastContextSchema>
+export type ForecastRanking = z.infer<typeof forecastRankingSchema>
+export type Boundaries = z.infer<typeof boundariesSchema>
 export interface ImportedRun {
   manifest: Manifest; summary: Summary; stores: Store[]; customers: Customer[]; catalog: Catalog;
   forecasts: ForecastRecord[]; metrics: MetricRecord[]; backtests: Backtest[]; geography: Geography[];
   seasons: Seasons; recommendations: Recommendation[]; history: Observation[]; calendar: CalendarEvent[];
   ablations: Ablation[]; features: Feature[]; quality: Quality; archiveSha256: string;
+  storeHistory: StoreHistory | null; buyerSales: BuyerSale[]; forecastContext: ForecastContext[]; forecastRankings: ForecastRanking[]; boundaries: Boundaries | null;
 }
