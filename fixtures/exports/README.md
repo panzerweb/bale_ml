@@ -1,0 +1,7 @@
+# Computed sanitized output fixture
+
+`website_demo_bundle.zip` is the actual Phase 5 seasonal-behavior tiny experiment output, with four-tree CPU verification settings and seven days of aggregate history. It includes all three scopes and model/baseline comparisons. Its input is generator v2.0.2, seed 42, ending 2026-11-30. Exact settings, source fingerprint, selections, counts and scores are inside `experiment_summary.json`.
+
+`ordinary_commerce_bundle.zip` is a separately computed Phase 6 ordinary-commerce tiny run, generator v2.0.2, seed 42, four trees, one thread, three sampled training origins, ending 2026-11-30, with seven history days. It was trained by the actual package and exported/validated through the same API used by the notebook. The 32,196-byte ZIP's SHA-256 is `ed990d44e712d2eaf5749b130d9d47eced50ab29d649aa8b6427c06536123ba8`; run ID is `20261214T042830Z_21230769`.
+
+These deliberately small synthetic-only archives are allowed by `.gitignore`, with natural fictional display names and no raw transactions, event histories, contact fields or model binaries. Python validates the archives; TypeScript tests verify hashes and record schemas, and Phase 6 Chromium tests import both through the real UI, switch runs/profiles, render charts and check downloaded values. They are functional compatibility fixtures, not independent evidence of forecast performance. `website/public/examples/website_demo_bundle.zip` is a byte-identical copy of the seasonal fixture, explicitly loaded only when the user chooses the example button.

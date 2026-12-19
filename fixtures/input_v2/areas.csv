@@ -1,0 +1,5 @@
+area_id,city,barangay,psgc_code,registry_source,registry_checked_on,coordinate_source
+AREA_0001,Panabo City,Gredu,1102315009,https://psa.gov.ph/classification/psgc/barangays/1102315000,2026-12-13,omitted_no_verified_coordinates
+AREA_0002,Panabo City,New Pandan,1102315025,https://psa.gov.ph/classification/psgc/barangays/1102315000,2026-12-13,omitted_no_verified_coordinates
+AREA_0003,Panabo City,San Francisco,1102315029,https://psa.gov.ph/classification/psgc/barangays/1102315000,2026-12-13,omitted_no_verified_coordinates
+AREA_0004,Panabo City,Cagangohan,1102315005,https://psa.gov.ph/classification/psgc/barangays/1102315000,2026-12-13,omitted_no_verified_coordinates

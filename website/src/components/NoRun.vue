@@ -1,0 +1,1 @@
+<template><section class="panel empty" role="status"><h2>No results available yet</h2><p>Import a verified synthetic result ZIP to explore measured scores and forecasts.</p><RouterLink to="/import" class="text-link">Import forecast results →</RouterLink></section></template>

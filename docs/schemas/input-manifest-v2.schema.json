@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bale-ml:input-manifest:v2",
+  "title": "Bale ML canonical input manifest",
+  "type": "object",
+  "required": ["schema_version", "dataset_id", "data_kind", "timezone", "start_date", "end_date", "files"],
+  "properties": {
+    "schema_version": { "const": "bale-ml-input-v2" },
+    "dataset_id": { "type": "string", "minLength": 1 },
+    "data_kind": { "enum": ["synthetic", "real", "mixed"] },
+    "timezone": { "const": "Asia/Manila" },
+    "notice": { "type": "string" },
+    "start_date": { "type": "string", "format": "date" },
+    "end_date": { "type": "string", "format": "date" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "generation_profile": { "enum": ["ordinary_commerce", "reporting_challenges", "geographic_patterns", "seasonal_behavior"] },
+    "generation_size": { "enum": ["tiny", "standard", "extended"] },
+    "generator_version": { "type": "string", "minLength": 1 },
+    "generator_code_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "wall_clock_provenance": { "const": "external_generation_receipt" },
+    "files": {
+      "type": "object",
+      "required": ["transactions.csv", "stores.csv", "categories.csv", "products.csv", "areas.csv", "coverage.csv", "seasonal_events.csv"],
+      "propertyNames": { "enum": ["transactions.csv", "stores.csv", "categories.csv", "products.csv", "areas.csv", "coverage.csv", "seasonal_events.csv", "product_offerings.csv", "inventory_daily.csv", "promotions.csv", "user_events.csv", "order_buyer_areas.csv", "customers_demo.csv", "generation_report.json"] },
+      "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": { "properties": { "data_kind": { "const": "synthetic" } } },
+      "then": { "required": ["notice"], "properties": { "notice": { "const": "Synthetic / Simulated Data — Not Actual Store Sales" } } }
+    }
+  ]
+}

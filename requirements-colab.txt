@@ -1,0 +1,3 @@
+# Install before scientific imports from the verified source root (Python >=3.12).
+-c constraints-colab.txt
+-e .
