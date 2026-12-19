@@ -1,0 +1,56 @@
+{
+  "area_count": 4,
+  "category_count": 12,
+  "caveats": [
+    "Synthetic assumptions, not measured store sales or evidence of citywide demand.",
+    "Profiles share IDs and latent draws; they are related experiments, not independent datasets.",
+    "Missing, partial, closed, inactive and stockout observations must not become true zeros.",
+    "Tiny mode cannot validate annual seasonality.",
+    "Season and geography multipliers are configured assumptions, not measured causal effects.",
+    "Customer signals cover only some online sales; purchases must not be counted twice.",
+    "Back-to-school omitted until verified year-specific school dates are configured."
+  ],
+  "data_kind": "synthetic",
+  "dataset_id": "ordinary_commerce_tiny_20240101_20240103_seed42",
+  "generator_version": "commerce-synthetic-v2.0.1",
+  "geography_checked_on": "2026-12-13",
+  "geography_source": "https://psa.gov.ph/classification/psgc/barangays/1102315000",
+  "latent_process": "shared_poisson_slots_v1",
+  "mutation_counts": {},
+  "notice": "Synthetic / Simulated Data — Not Actual Store Sales",
+  "observation_counts": {
+    "complete": 24
+  },
+  "parameters": {
+    "end_date": "2024-01-03",
+    "profile": "ordinary_commerce",
+    "seed": 42,
+    "size": "tiny",
+    "start_date": "2024-01-01"
+  },
+  "product_count": 48,
+  "related_profiles": [
+    "ordinary_commerce",
+    "reporting_challenges",
+    "geographic_patterns",
+    "seasonal_behavior"
+  ],
+  "row_counts": {
+    "areas.csv": 4,
+    "categories.csv": 12,
+    "coverage.csv": 24,
+    "product_offerings.csv": 32,
+    "products.csv": 48,
+    "seasonal_events.csv": 10,
+    "stores.csv": 4,
+    "transactions.csv": 66
+  },
+  "seasonal_effect_assumptions": {
+    "ber_months_gifts": 1.4,
+    "christmas_school": 0.85,
+    "christmas_snacks_gifts": 2.4,
+    "community_market": 1.0,
+    "valentines_snacks_gifts": 1.8
+  },
+  "store_count": 4
+}

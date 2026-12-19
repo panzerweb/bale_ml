@@ -1,0 +1,1494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bale-ml:website-results:2.0.0",
+  "title": "Synthetic website results v2; store-owner reporting records",
+  "description": "Archive membership/checksums, FKs, shared populations, privacy and date arithmetic additionally require the Python/TypeScript validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "bundle_type": {
+      "const": "bale_ml_website_results"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+    },
+    "data_kind": {
+      "const": "synthetic"
+    },
+    "export_visibility": {
+      "const": "synthetic_demo_only"
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timezone": {
+      "const": "Asia/Manila"
+    },
+    "forecast_target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "forecast_issue_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "horizon_days": {
+      "const": 7
+    },
+    "geography_basis": {
+      "const": "store_origin"
+    },
+    "source_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_working_tree_dirty": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "package_code_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "feature_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_type",
+    "run_id",
+    "dataset_id",
+    "data_kind",
+    "export_visibility",
+    "notice",
+    "generated_at_utc",
+    "timezone",
+    "forecast_target",
+    "forecast_issue_date",
+    "horizon_days",
+    "geography_basis",
+    "source_revision",
+    "source_working_tree_dirty",
+    "package_code_sha256",
+    "feature_version",
+    "files"
+  ],
+  "$defs": {
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "task_scope",
+        "store_id",
+        "area_id",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "forecast_issue_time",
+        "forecast_date",
+        "horizon_day",
+        "predicted_units",
+        "unit_label",
+        "method",
+        "ablation",
+        "model_version",
+        "forecast_status",
+        "coverage_status",
+        "limitation_codes"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "area_category",
+            "store_category",
+            "store_product"
+          ]
+        },
+        "store_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "category_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forecast_issue_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "forecast_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "horizon_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "predicted_units": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unit_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ablation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forecast_status": {
+          "enum": [
+            "publishable",
+            "withheld"
+          ]
+        },
+        "coverage_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitation_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "forecast_status": {
+                "const": "publishable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "predicted_units": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "predicted_units": {
+                "type": "null"
+              },
+              "limitation_codes": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "dataset_id",
+        "task_scope",
+        "stage",
+        "method",
+        "ablation",
+        "metric_name",
+        "value",
+        "rows",
+        "groups",
+        "folds",
+        "scored_key_sha256",
+        "window_start",
+        "window_end"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "area_category",
+            "store_category",
+            "store_product"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "validation",
+            "test"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ablation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_name": {
+          "enum": [
+            "MAE",
+            "RMSE",
+            "bias",
+            "WAPE"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "groups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "folds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scored_key_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "daily_sale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "task_scope",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "date",
+        "recorded_units",
+        "observation_status",
+        "unit_label"
+      ],
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "store_product",
+            "store_category"
+          ]
+        },
+        "category_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "recorded_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "observation_status": {
+          "enum": [
+            "availability_unknown",
+            "closed",
+            "ended",
+            "missing_report",
+            "not_offered",
+            "not_started",
+            "observed",
+            "observed_zero",
+            "offering_unknown",
+            "operating_unknown",
+            "partial_report",
+            "quarantined_source",
+            "stockout",
+            "unknown_report"
+          ]
+        },
+        "unit_label": {
+          "type": "string"
+        }
+      }
+    },
+    "seasonal_sale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "task_scope",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "recorded_units",
+        "unit_label",
+        "period_start",
+        "period_end",
+        "expected_days",
+        "available_days",
+        "complete_days",
+        "period_complete",
+        "limitation_codes",
+        "event_id",
+        "event_type",
+        "event_name",
+        "year",
+        "growth_pct",
+        "comparison_event_id"
+      ],
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "store_product",
+            "store_category"
+          ]
+        },
+        "category_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recorded_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit_label": {
+          "type": "string"
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "expected_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "available_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "period_complete": {
+          "type": "boolean"
+        },
+        "limitation_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "event_type": {
+          "type": "string"
+        },
+        "event_name": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "growth_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "comparison_event_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "buyer_sale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "task_scope",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "date",
+        "recorded_units",
+        "buyer_area_id",
+        "completed_orders"
+      ],
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "all",
+            "store_product",
+            "store_category"
+          ]
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "recorded_units": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "buyer_area_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completed_orders": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "forecast_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "task_scope",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "area_id",
+        "forecast_date",
+        "seasonal_features_used",
+        "event_ids"
+      ],
+      "properties": {
+        "store_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_scope": {
+          "enum": [
+            "area_category",
+            "store_product",
+            "store_category"
+          ]
+        },
+        "category_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "forecast_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "seasonal_features_used": {
+          "type": "boolean"
+        },
+        "event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+          }
+        }
+      }
+    },
+    "forecast_ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "task_scope",
+        "category_id",
+        "product_id",
+        "variant_id",
+        "seven_day_units",
+        "unit_label",
+        "published_days",
+        "rank"
+      ],
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "task_scope": {
+          "enum": [
+            "store_product",
+            "store_category"
+          ]
+        },
+        "category_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seven_day_units": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unit_label": {
+          "type": "string"
+        },
+        "published_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "rank": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "store_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_start_date",
+        "source_end_date",
+        "daily_sales",
+        "seasonal_sales",
+        "selection_policy",
+        "limitations"
+      ],
+      "properties": {
+        "source_start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "daily_sales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "store_id",
+              "task_scope",
+              "category_id",
+              "product_id",
+              "variant_id",
+              "date",
+              "recorded_units",
+              "observation_status",
+              "unit_label"
+            ],
+            "properties": {
+              "store_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "task_scope": {
+                "enum": [
+                  "store_product",
+                  "store_category"
+                ]
+              },
+              "category_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "product_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variant_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "recorded_units": {
+                "type": "number",
+                "minimum": 0
+              },
+              "observation_status": {
+                "enum": [
+                  "availability_unknown",
+                  "closed",
+                  "ended",
+                  "missing_report",
+                  "not_offered",
+                  "not_started",
+                  "observed",
+                  "observed_zero",
+                  "offering_unknown",
+                  "operating_unknown",
+                  "partial_report",
+                  "quarantined_source",
+                  "stockout",
+                  "unknown_report"
+                ]
+              },
+              "unit_label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seasonal_sales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "store_id",
+              "task_scope",
+              "category_id",
+              "product_id",
+              "variant_id",
+              "recorded_units",
+              "unit_label",
+              "period_start",
+              "period_end",
+              "expected_days",
+              "available_days",
+              "complete_days",
+              "period_complete",
+              "limitation_codes",
+              "event_id",
+              "event_type",
+              "event_name",
+              "year",
+              "growth_pct",
+              "comparison_event_id"
+            ],
+            "properties": {
+              "store_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "task_scope": {
+                "enum": [
+                  "store_product",
+                  "store_category"
+                ]
+              },
+              "category_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "product_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variant_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recorded_units": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit_label": {
+                "type": "string"
+              },
+              "period_start": {
+                "type": "string",
+                "format": "date"
+              },
+              "period_end": {
+                "type": "string",
+                "format": "date"
+              },
+              "expected_days": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "available_days": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "complete_days": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "period_complete": {
+                "type": "boolean"
+              },
+              "limitation_codes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "event_type": {
+                "type": "string"
+              },
+              "event_name": {
+                "type": "string"
+              },
+              "year": {
+                "type": "integer"
+              },
+              "growth_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "comparison_event_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "selection_policy": {
+          "const": "trained_models_validation_MAE"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "forecast_insights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_context",
+        "rankings"
+      ],
+      "properties": {
+        "daily_context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "store_id",
+              "task_scope",
+              "category_id",
+              "product_id",
+              "variant_id",
+              "area_id",
+              "forecast_date",
+              "seasonal_features_used",
+              "event_ids"
+            ],
+            "properties": {
+              "store_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "task_scope": {
+                "enum": [
+                  "area_category",
+                  "store_product",
+                  "store_category"
+                ]
+              },
+              "category_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "product_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variant_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "area_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "forecast_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "seasonal_features_used": {
+                "type": "boolean"
+              },
+              "event_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                }
+              }
+            }
+          }
+        },
+        "rankings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "store_id",
+              "task_scope",
+              "category_id",
+              "product_id",
+              "variant_id",
+              "seven_day_units",
+              "unit_label",
+              "published_days",
+              "rank"
+            ],
+            "properties": {
+              "store_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "task_scope": {
+                "enum": [
+                  "store_product",
+                  "store_category"
+                ]
+              },
+              "category_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              "product_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variant_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "seven_day_units": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "unit_label": {
+                "type": "string"
+              },
+              "published_days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "buyer_sales": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "store_id",
+          "task_scope",
+          "category_id",
+          "product_id",
+          "variant_id",
+          "date",
+          "recorded_units",
+          "buyer_area_id",
+          "completed_orders"
+        ],
+        "properties": {
+          "store_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+          },
+          "task_scope": {
+            "enum": [
+              "all",
+              "store_product",
+              "store_category"
+            ]
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "recorded_units": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "buyer_area_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_orders": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "source_url",
+        "source_sha256",
+        "attribution",
+        "crs_name",
+        "features"
+      ],
+      "properties": {
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "source_url": {
+          "const": "https://github.com/faeldon/philippines-json-maps/tree/c723de5be61a2445cb1494d4f8c00ec211a30601"
+        },
+        "source_sha256": {
+          "const": "4deb3dc5c5c613f5dbaf747fab314a6d20c18610db205b8a8caf0a0cc6ad510c"
+        },
+        "attribution": {
+          "const": "NAMRIA and PSA through OCHA COD-AB (CC BY 3.0 IGO); converted by faeldon/philippines-json-maps (MIT). Indicative boundaries, not a legal survey."
+        },
+        "crs_name": {
+          "const": "EPSG:4326"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "properties",
+              "geometry"
+            ],
+            "properties": {
+              "type": {
+                "const": "Feature"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "psgc_code",
+                  "barangay",
+                  "area_id"
+                ],
+                "properties": {
+                  "psgc_code": {
+                    "type": "string",
+                    "pattern": "^1102315[0-9]{3}$"
+                  },
+                  "barangay": {
+                    "type": "string"
+                  },
+                  "area_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "geometry": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "Polygon"
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": 120,
+                                "maximum": 130
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 4,
+                                "maximum": 22
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 4
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "MultiPolygon"
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number",
+                                  "minimum": 120,
+                                  "maximum": 130
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 4,
+                                  "maximum": 22
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "minItems": 4
+                          },
+                          "minItems": 1
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 40,
+          "maxItems": 40
+        }
+      }
+    }
+  }
+}

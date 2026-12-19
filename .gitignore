@@ -8,3 +8,52 @@ __pycache__/
 /inputs/backend_catalog.json
 /inputs/results/
 
+# Local agent settings and environments
+.codex/
+.agents/
+.env
+.env.*
+!.env.example
+.venv*/
+venv/
+
+# Generated research inputs/outputs and private records
+artifacts/
+*_private_truth/
+*.receipt.json
+private_data/
+raw_data/
+*.zip
+!fixtures/exports/*.zip
+!website/public/examples/*.zip
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.h5
+*.parquet
+*.csv
+!fixtures/**/*.csv
+!website/tests/fixtures/**/*.csv
+
+# Python tooling and distributions
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Frontend dependencies, generated files and test reports
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,5 @@
+store_id,store_name,store_area_id,active_from,known_at,store_type,scale,closed_weekday
+STR_0001,Tindahan ni Aling Nena,AREA_0001,2024-01-01,2023-12-02T00:00:00+08:00,Rice & Grains / Packaged Food,0.65,
+STR_0002,Pandan Family Grocery,AREA_0002,2024-01-01,2023-12-02T00:00:00+08:00,Packaged Food / Beverages,0.87,
+STR_0003,Mang Kiko's Hardware,AREA_0003,2024-01-01,2023-12-02T00:00:00+08:00,Hardware / Electronics & Accessories,1.09,6
+STR_0004,Luna's Bakehouse,AREA_0004,2024-01-01,2023-12-02T00:00:00+08:00,Bakery & Snacks / Beverages,1.31,

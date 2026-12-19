@@ -1,0 +1,11 @@
+event_id,event_name,event_type,date_start,date_end,recurrence_rule,geographic_scope,scope_id,known_at,is_active
+EV_2024_ber_months,Ber Months,ber_months,2024-09-01,2024-12-31,resolved_annual,global,,2023-01-01T00:00:00+08:00,true
+EV_2024_christmas,Christmas Shopping,christmas,2024-12-01,2024-12-31,resolved_annual,global,,2023-01-01T00:00:00+08:00,true
+EV_2024_valentines,Valentine's Shopping,valentines,2024-02-01,2024-02-14,resolved_annual,global,,2023-01-01T00:00:00+08:00,true
+EV_2024_halloween,Halloween,halloween,2024-10-31,2024-10-31,resolved_annual,global,,2023-01-01T00:00:00+08:00,true
+EV_2024_undas,Undas,undas,2024-11-01,2024-11-02,resolved_annual,global,,2023-01-01T00:00:00+08:00,true
+EV_2025_ber_months,Ber Months,ber_months,2025-09-01,2025-12-31,resolved_annual,global,,2024-01-01T00:00:00+08:00,true
+EV_2025_christmas,Christmas Shopping,christmas,2025-12-01,2025-12-31,resolved_annual,global,,2024-01-01T00:00:00+08:00,true
+EV_2025_valentines,Valentine's Shopping,valentines,2025-02-01,2025-02-14,resolved_annual,global,,2024-01-01T00:00:00+08:00,true
+EV_2025_halloween,Halloween,halloween,2025-10-31,2025-10-31,resolved_annual,global,,2024-01-01T00:00:00+08:00,true
+EV_2025_undas,Undas,undas,2025-11-01,2025-11-02,resolved_annual,global,,2024-01-01T00:00:00+08:00,true

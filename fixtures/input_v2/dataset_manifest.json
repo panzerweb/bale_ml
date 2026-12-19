@@ -1,0 +1,40 @@
+{
+  "absent_optional_tables": [
+    "customers_demo.csv",
+    "inventory_daily.csv",
+    "order_buyer_areas.csv",
+    "promotions.csv",
+    "user_events.csv"
+  ],
+  "data_kind": "synthetic",
+  "dataset_id": "ordinary_commerce_tiny_20240101_20240103_seed42",
+  "end_date": "2024-01-03",
+  "files": {
+    "areas.csv": "0811dbc440c01a030540b20ee253da89890949cbd21f651f533de176a6b928f8",
+    "categories.csv": "bdaeb74f6c06950a2b8e754e8704e8358f0765d284a5e09a8f22b043fe6e6512",
+    "coverage.csv": "a12c7a500bc548494da6fa913072899ef1c43629115b7489e31bd29b80c5147f",
+    "generation_report.json": "9d2f531baaa6d3c31d581501c6c99655f02c5241c357759c7521bcbcf81a627f",
+    "product_offerings.csv": "040786cf462b012e8386ddec632a9fac00c604f333223e3fc3252b1ddac0b3d3",
+    "products.csv": "853156e807d3e9a27921266a3c024cb92c09ff0f431c46097919eedf3801f035",
+    "seasonal_events.csv": "72b51acf3d4a7ca611b5c8a475b3fc7e22b749381846a5c6335489f2e1c662fe",
+    "stores.csv": "9499f14d3b68bf64262ab5fab5554aa71e4016f852927a084c039a055772db33",
+    "transactions.csv": "9bdb8fc02862b15e7b6da1183c1223282d92519d4de3f6f842ef925936bfb72d"
+  },
+  "generation_profile": "ordinary_commerce",
+  "generation_size": "tiny",
+  "generator_code_sha256": "58398c74749bd09660e20d321b715e2369457743e7691bd4daf934112dc632fc",
+  "generator_version": "commerce-synthetic-v2.0.1",
+  "geography_basis": "store_origin",
+  "notice": "Synthetic / Simulated Data — Not Actual Store Sales",
+  "numpy_version": "2.5.4",
+  "present_optional_tables": [
+    "product_offerings.csv"
+  ],
+  "random_engine": "numpy.PCG64",
+  "schema_version": "bale-ml-input-v2",
+  "seed": 42,
+  "start_date": "2024-01-01",
+  "timezone": "Asia/Manila",
+  "unit_policy": "sellable_packages_items_not_mass",
+  "wall_clock_provenance": "external_generation_receipt"
+}

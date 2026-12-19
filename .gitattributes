@@ -1,0 +1,3 @@
+# Preserve the downloaded public asset bytes used by its provenance checksum.
+/src/bale_ml/geography/panabo.geojson -text
+/src/bale_ml/geography/SOURCE_LICENSE.txt -text
